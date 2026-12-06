@@ -10,7 +10,7 @@
   'use strict';
   const S = App.state;
   const $ = (id) => document.getElementById(id);
-  const IMAGE_RE = /\.(jpe?g|png|webp|bmp|gif)$/i;
+  const IMAGE_RE = /\.(jpe?g|png|webp|bmp|gif|pdf)$/i; // PDF는 불러올 때 쪽마다 이미지로 바뀜
   const canPick = typeof window.showDirectoryPicker === 'function';
 
   /* ---------- 고른 폴더 기억 (IndexedDB) ---------- */

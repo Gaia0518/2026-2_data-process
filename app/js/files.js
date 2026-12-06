@@ -42,7 +42,15 @@
   }
 
   App.addFiles = async (fileList) => {
-    const files = Array.from(fileList);
+    let files = Array.from(fileList);
+    // PDF는 쪽마다 원도 이미지로 바꿔서 넣음 (app/js/pdf.js)
+    if (App.expandPdfs && files.some(App.isPdf)) {
+      const n = files.filter(App.isPdf).length;
+      App.status(`PDF ${n}개를 원도 이미지로 바꾸는 중…`);
+      const r = await App.expandPdfs(files);
+      files = r.files;
+      if (r.pages) App.toast(`PDF ${n}개에서 원도 ${r.pages}장을 꺼냈습니다.`);
+    }
     const jsons = files.filter((f) => /\.json$/i.test(f.name));
     const images = files.filter((f) => IMAGE_RE.test(f.name));
     const skipped = files.length - jsons.length - images.length;

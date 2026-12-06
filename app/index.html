@@ -48,6 +48,7 @@
       </label>
       <div id="empty-left" class="empty">
         <p>같은 지역의 원도를<br>한 번에 끌어다 놓으세요.</p>
+        <p class="muted small">이미지(JPG·PNG)와 PDF 모두 됩니다. 여러 쪽 PDF는 쪽마다 원도 한 장이 됩니다.</p>
         <p class="muted">파일명의 숫자 순서로 정렬되고,<br>첫 번째 파일이 0번(배치도)이 됩니다.</p>
         <div class="btn-row" style="justify-content:center">
           <button id="btn-folder-empty" class="btn btn-primary">폴더 열기</button>
@@ -381,9 +382,9 @@
   </dialog>
 
   <div id="toast" class="toast" role="alert" hidden></div>
-  <div class="drop-overlay" aria-hidden="true">원도 이미지 또는 project.json을 놓으세요</div>
+  <div class="drop-overlay" aria-hidden="true">원도 이미지·PDF 또는 project.json을 놓으세요</div>
 
-  <input id="file-input" type="file" accept="image/*,.json,application/json" multiple hidden>
+  <input id="file-input" type="file" accept="image/*,.pdf,application/pdf,.json,application/json" multiple hidden>
   <input id="project-input" type="file" accept=".json,application/json" hidden>
   <input id="folder-input" type="file" webkitdirectory multiple hidden>
 
@@ -469,7 +470,7 @@
   <dialog id="help-dialog" class="dialog dialog-help">
     <h2>지적원도 연결 도구 사용법</h2>
     <ol class="help-steps">
-      <li><b>원도 불러오기</b> — [폴더 열기]로 묶음 폴더(또는 상위 폴더)를 고르거나, 원도 이미지를 끌어다 놓습니다. 파일 이름 순으로 정렬되어 첫 장(000)이 0번(표지·배치도)이 됩니다.</li>
+      <li><b>원도 불러오기</b> — [폴더 열기]로 묶음 폴더(또는 상위 폴더)를 고르거나, 원도 이미지·PDF를 끌어다 놓습니다. PDF는 쪽마다 원도 한 장이 되며, 스캔 이미지의 원래 해상도로 바뀝니다. 파일 이름 순으로 정렬되어 첫 장(000)이 0번(표지·배치도)이 됩니다.</li>
       <li><b>배치도 인식</b> — 자동으로 열리는 창에서 ① 배치도의 칸 하나를 드래그 → ② 번호 순서대로 열마다 긋기 → 적용. 흑백 배치도는 멀리 떨어진 칸을 하나 더 그리면 정확해집니다.</li>
       <li><b>도곽 검수</b> (추천) — 원도마다 네 모서리를 4칸 확대 화면에서 확인하고 <kbd>Enter</kbd>로 넘깁니다. 모서리 좌표 숫자도 이때 함께 넣습니다.</li>
       <li><b>배열</b> — 좌표를 넣었으면 [좌표로 배열], 아니면 [자동 배열](배치도대로). [원도 대응표]에서 번호와 원도의 짝을 확인할 수 있습니다.</li>
@@ -490,6 +491,7 @@
 
   <script src="js/util.js"></script>
   <script src="js/state.js"></script>
+  <script src="js/pdf.js"></script>
   <script src="js/files.js"></script>
   <script src="js/canvas.js"></script>
   <script src="js/panel.js"></script>
