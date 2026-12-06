@@ -49,18 +49,26 @@
     App.status('PNG로 저장하는 중…');
     const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
     if (!blob) return App.toast('이미지를 만들지 못했습니다. 배율을 낮춰 보세요.');
-    App.download(blob, `${S.project || '원도'}_연결_${Math.round(k * 100)}.png`);
+    const pngName = `${S.project || '원도'}_연결_${Math.round(k * 100)}.png`;
+    const inFolder = await App.saveToFolder(pngName, blob);
+    if (!inFolder) App.download(blob, pngName);
     App.logOp('export');
-    App.status(`연결 이미지를 저장했습니다 · ${plan.W.toLocaleString()}×${plan.H.toLocaleString()}px · ${(blob.size / 1048576).toFixed(1)}MB`);
+    App.status(`연결 이미지를 ${inFolder ? `${S.folder.name} 폴더에 ` : ''}저장했습니다 (${pngName}) · ${plan.W.toLocaleString()}×${plan.H.toLocaleString()}px · ${(blob.size / 1048576).toFixed(1)}MB`);
   };
 
-  App.saveProject = () => {
+  App.saveProject = async () => {
     if (!S.sheets.length) return App.toast('먼저 원도를 불러오세요.');
     App.logOp('save');
     const json = JSON.stringify(App.toProjectJSON(), null, 2);
-    App.download(new Blob([json], { type: 'application/json' }), `${S.project || '원도'}.project.json`);
+    const name = `${S.project || '원도'}.project.json`;
+    const blob = new Blob([json], { type: 'application/json' });
+    // 폴더에서 연 묶음이면 그 폴더에 바로 저장 (다음에 폴더를 열면 이어서 작업)
+    const inFolder = App.saveToFolder ? await App.saveToFolder(name, blob) : false;
+    if (!inFolder) App.download(blob, name);
     App.autosave();
-    App.status('작업 정보(project.json)를 저장했습니다. 원본 이미지와 같은 폴더에 보관하세요.');
+    App.status(inFolder
+      ? `작업 정보를 ${S.folder.name} 폴더에 저장했습니다 (${name}). 다음에 이 폴더를 열면 이어서 작업합니다.`
+      : '작업 정보(project.json)를 저장했습니다. 원본 이미지와 같은 폴더에 보관하세요.');
   };
 
   App.openProjectFile = async (file) => {

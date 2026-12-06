@@ -66,6 +66,7 @@
     App.initLayout();
     App.initMatch();
     App.initCoords();
+    App.initFolder();
 
     App.on('change', () => { renderAll(); App.autosave(); });
     App.on('select', () => { App.renderList(); App.renderPanel(); App.requestDraw(); });

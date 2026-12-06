@@ -98,11 +98,16 @@
         App.emit('change');
         App.fitView();
         // 처음 불러온 묶음에 0번이 있으면 배치도 인식 창을 바로 띄움
-        if (wasEmpty && !S.layout && App.mapSheets().length && App.openLayoutDialog) {
-          // 도곽을 먼저 자동으로 찾고(배치도 칸 비율에도 쓰임), 이어서 배치도 인식 창을 띄움
+        if (wasEmpty && App.mapSheets().length && App.openLayoutDialog) {
+          // 도곽을 먼저 자동으로 찾고(배치도 칸 비율에도 쓰임), 이어서 배치도 인식 창을 띄움.
+          // 저장된 작업을 이어서 여는 경우: 이미 도곽이 있는 원도는 건드리지 않고, 배치(배치도·좌표)가 있으면 창을 띄우지 않음
           setTimeout(async () => {
-            try { await App.runAutoFrame({ quiet: true }); } catch (e) { console.error(e); }
-            App.openLayoutDialog();
+            if (App.mapSheets().some((x) => !x.frame)) {
+              try { await App.runAutoFrame({ quiet: true }); } catch (e) { console.error(e); }
+            }
+            const placed = S.layout || App.mapSheets().every((x) => App.hasCoords && App.hasCoords(x));
+            if (!placed) App.openLayoutDialog();
+            else App.status('저장된 작업을 이어서 열었습니다.');
           }, 50);
         }
       }

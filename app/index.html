@@ -20,6 +20,8 @@
       <li class="step"><span>4</span>저장</li>
     </ol>
     <div class="top-actions">
+      <button id="btn-folder" class="btn" title="원도가 든 폴더를 골라 묶음째 불러오기 (크롬·엣지는 폴더를 기억하고 그 폴더에 저장)">폴더 열기</button>
+      <button id="btn-folder-last" class="btn btn-ghost" hidden></button>
       <button id="btn-open" class="btn">작업 불러오기</button>
       <button id="btn-save" class="btn" title="Ctrl+S">작업 저장</button>
       <button id="btn-export" class="btn btn-primary">연결 이미지 내보내기</button>
@@ -46,7 +48,10 @@
       <div id="empty-left" class="empty">
         <p>같은 지역의 원도를<br>한 번에 끌어다 놓으세요.</p>
         <p class="muted">파일명의 숫자 순서로 정렬되고,<br>첫 번째 파일이 0번(배치도)이 됩니다.</p>
-        <button id="btn-add-empty" class="btn">파일 선택</button>
+        <div class="btn-row" style="justify-content:center">
+          <button id="btn-folder-empty" class="btn btn-primary">폴더 열기</button>
+          <button id="btn-add-empty" class="btn">파일 선택</button>
+        </div>
       </div>
       <ol id="sheet-list" class="sheet-list"></ol>
       <div class="pane-foot">
@@ -200,6 +205,7 @@
   </main>
 
   <footer class="statusbar">
+    <span id="folder-badge" class="folder-badge" hidden></span>
     <span id="status-msg" class="status-msg" role="status"></span>
     <span class="log" title="Before/After 비교용 작업 기록 — project.json에 함께 저장됩니다">
       ⏱ <b id="log-time">0:00</b> · <b id="log-ops">조정 0회</b>
@@ -377,6 +383,14 @@
 
   <input id="file-input" type="file" accept="image/*,.json,application/json" multiple hidden>
   <input id="project-input" type="file" accept=".json,application/json" hidden>
+  <input id="folder-input" type="file" webkitdirectory multiple hidden>
+
+  <dialog id="folder-dialog" class="dialog">
+    <h2>묶음 고르기 <small id="folder-title" class="muted"></small></h2>
+    <p class="muted small">불러올 원도 묶음(폴더)을 고르세요. 0번(표지·배치도)이 맨 앞에 오도록 파일 이름 순으로 정렬됩니다.</p>
+    <ul id="folder-list" class="folder-list"></ul>
+    <div class="btn-row end"><button id="folder-close" class="btn btn-ghost">닫기</button></div>
+  </dialog>
 
   <script src="js/util.js"></script>
   <script src="js/state.js"></script>
@@ -389,6 +403,7 @@
   <script src="js/layout.js"></script>
   <script src="js/match.js"></script>
   <script src="js/coords.js"></script>
+  <script src="js/folder.js"></script>
   <script src="js/export.js"></script>
   <script src="js/main.js"></script>
 </body>

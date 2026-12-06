@@ -251,6 +251,12 @@ code { font-size: 0.92em; background: var(--surface-2); padding: 1px 4px; border
 .m-bad { background: #fdf0ea; }
 .m-none { color: var(--muted); }
 
+/* ---------- 폴더 ---------- */
+.folder-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 60vh; overflow-y: auto; }
+.folder-item { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); cursor: pointer; }
+.folder-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+.folder-badge { white-space: nowrap; color: var(--accent); font-weight: 600; }
+
 /* ---------- 하단 ---------- */
 .statusbar {
   display: flex; justify-content: space-between; gap: 16px;
