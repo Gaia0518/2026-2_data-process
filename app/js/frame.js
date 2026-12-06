@@ -130,9 +130,9 @@
    * 도곽 모서리는 도곽 안쪽 두 방향으로만 선이 뻗고, 종이 모눈 교차점은 네 방향으로 뻗음.
    * 점수 = min(안쪽 두 팔의 잉크) − max(바깥 두 팔의 잉크). 흑백 원본은 모눈선이 도곽선보다 진해서 선 진하기로는 구별 안 됨
    */
-  async function snapCornerBW(s, x, y, corner) {
+  async function snapCornerBW(s, x, y, corner, opts = {}) {
     const big = Math.max(s.w, s.h);
-    const r = Math.round((App.frameParams && App.frameParams.snapR) || Math.max(20, big * 0.02)); // 찾는 범위(±px)
+    const r = Math.round(opts.r || (App.frameParams && App.frameParams.snapR) || Math.max(20, big * 0.02)); // 찾는 범위(±px)
     const L = Math.round(Math.max(20, big * 0.03)), gap = Math.max(3, Math.round(big * 0.001));
     const pad = r + L + gap + 2;
     const sx = Math.round(App.clamp(x - pad, 0, s.w - 1)), sy = Math.round(App.clamp(y - pad, 0, s.h - 1));
@@ -186,11 +186,12 @@
     return sum / (d.length / 4) < 4;
   };
 
-  App.snapCorner = async (s, x, y, corner) => {
+  // opts.r: 찾는 범위(±px). 확대 화면에서 클릭할 때는 좁게 줘서 엉뚱한 선에 붙지 않게 함
+  App.snapCorner = async (s, x, y, corner, opts = {}) => {
     if (s.isBW === undefined) s.isBW = App.isGrayscale ? App.isGrayscale(s) : false;
-    if (s.isBW) { try { return await snapCornerBW(s, x, y, corner); } catch (e) { return { x, y, snapped: false }; } }
+    if (s.isBW) { try { return await snapCornerBW(s, x, y, corner, opts); } catch (e) { return { x, y, snapped: false }; } }
     const big = Math.max(s.w, s.h);
-    const r = Math.round(Math.max(30, big * 0.015)); // 찾는 범위(±px)
+    const r = Math.round(opts.r || Math.max(30, big * 0.015)); // 찾는 범위(±px)
     const skip = Math.round(Math.max(40, big * 0.025)); // 모서리 숫자를 피하는 거리
     const len = Math.round(Math.min(s.w, s.h) * 0.3); // 선을 따라 합산할 길이
     const right = corner === 1 || corner === 2;

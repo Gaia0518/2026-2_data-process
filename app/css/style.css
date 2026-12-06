@@ -257,6 +257,50 @@ code { font-size: 0.92em; background: var(--surface-2); padding: 1px 4px; border
 .folder-item:hover { border-color: var(--accent); background: var(--accent-soft); }
 .folder-badge { white-space: nowrap; color: var(--accent); font-weight: 600; }
 
+/* ---------- 도곽 검수 ---------- */
+.dialog.dialog-review { max-width: none; width: calc(100vw - 24px); height: calc(100vh - 24px); padding: 0; }
+.dialog.dialog-review[open] { display: flex; flex-direction: column; }
+.rv-head { display: flex; align-items: center; gap: 16px; padding: 10px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.rv-head h2 { margin: 0; font-size: 16px; }
+.rv-head-l { display: flex; flex-direction: column; gap: 4px; min-width: 240px; }
+.rv-head-r { display: flex; gap: 6px; margin-left: auto; }
+.rv-progress { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.rv-track { width: 140px; height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+#rv-bar { display: block; height: 100%; width: 0; background: var(--accent); }
+.rv-steps { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; font-size: 12px; }
+.rv-steps li { background: var(--surface-2); padding: 4px 10px; border-radius: 999px; }
+.rv-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px; }
+.rv-grid { position: relative; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 4px; padding: 4px; background: #232826; min-height: 0; }
+.rv-pane { position: relative; min-height: 0; border: 2px solid transparent; border-radius: 4px; overflow: hidden; }
+.rv-pane.is-active { border-color: #3d7bfd; }
+.rv-pane canvas { display: block; cursor: crosshair; }
+.rv-tag { position: absolute; left: 6px; top: 6px; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.6); color: #fff; pointer-events: none; }
+.rv-tag.rv-snap { background: rgba(25, 179, 166, 0.9); }
+.rv-tag.rv-pred { background: rgba(243, 161, 42, 0.95); color: #222; }
+.rv-tag.rv-user { background: rgba(61, 123, 253, 0.9); }
+.rv-loading { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(20, 24, 23, 0.55); color: #fff; font-size: 15px; }
+.rv-side { border-left: 1px solid var(--line); padding: 10px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.rv-side h3 { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.rv-ov { height: 180px; border-radius: var(--radius); overflow: hidden; }
+.rv-ov canvas { display: block; }
+.rv-info { margin: 0; font-size: 13px; line-height: 1.5; }
+.rv-coords { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.rv-coords > .field { width: 50%; }
+.rv-coords-mid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.rv-coords input.is-pred { background: #fff6d6; border-color: #e7c66a; }
+.rv-legend { display: flex; gap: 10px; flex-wrap: wrap; color: var(--muted); }
+.rv-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+.rv-dot.rv-snap { background: #19b3a6; } .rv-dot.rv-pred { background: #f3a12a; } .rv-dot.rv-user { background: #3d7bfd; }
+.rv-foot { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.rv-keys { color: var(--muted); }
+kbd { font: 600 11px/1 system-ui, sans-serif; padding: 2px 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; background: var(--surface); color: var(--text); }
+.rv-guide { position: absolute; inset: 0; background: rgba(20, 24, 23, 0.55); display: grid; place-items: center; z-index: 5; }
+.rv-guide-card { width: min(640px, calc(100% - 32px)); background: var(--surface); border-radius: 12px; padding: 20px 24px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3); }
+.rv-guide-card h2 { margin: 0 0 6px; font-size: 18px; }
+.rv-guide-steps, .help-steps { padding-left: 20px; line-height: 1.6; font-size: 14px; }
+.rv-guide-steps li, .help-steps li { margin-bottom: 6px; }
+.dialog.dialog-help { width: min(680px, calc(100vw - 32px)); }
+
 /* ---------- 하단 ---------- */
 .statusbar {
   display: flex; justify-content: space-between; gap: 16px;

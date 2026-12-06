@@ -378,9 +378,9 @@
     const review = res.filter((r) => r.review);
     const sec = ((Date.now() - t0) / 1000).toFixed(1);
     App.status(`도곽 자동 지정 ${res.length}장 (${sec}초)` + (review.length
-      ? ` · 확인 필요 ${review.length}장: ${review.map((r) => App.newName(r.sheet)).join(', ')} — [도곽 수정]에서 확인하세요.`
+      ? ` · 확인 필요 ${review.length}장: ${review.map((r) => App.newName(r.sheet)).join(', ')} — [도곽 검수]에서 확인하세요.`
       : ' · 모두 자신 있게 찾았습니다. 그래도 경계를 한 번 확인하세요.'));
-    if (!quiet && review.length) App.toast(`확인이 필요한 도곽 ${review.length}장이 있습니다. 목록에서 ⚠ 표시를 확인하세요.`, 6000);
+    if (!quiet && review.length) App.toast(`확인이 필요한 도곽 ${review.length}장이 있습니다. [도곽 검수]에서 네 모서리를 확인하세요.`, 6000);
     return res;
   };
 })(window.App);

@@ -20,6 +20,7 @@
       <li class="step"><span>4</span>저장</li>
     </ol>
     <div class="top-actions">
+      <button id="btn-help" class="btn btn-ghost" title="전체 작업 순서와 단축키">사용법</button>
       <button id="btn-folder" class="btn" title="원도가 든 폴더를 골라 묶음째 불러오기 (크롬·엣지는 폴더를 기억하고 그 폴더에 저장)">폴더 열기</button>
       <button id="btn-folder-last" class="btn btn-ghost" hidden></button>
       <button id="btn-open" class="btn">작업 불러오기</button>
@@ -70,7 +71,8 @@
           <button id="btn-coords-arrange" class="btn btn-small" title="도곽 모서리 숫자(좌표)대로 배열">좌표로 배열</button>
           <button id="btn-arrange" class="btn btn-small" title="확인한 배치대로 사각 틀을 놓고 원도를 배열 (배치가 없으면 파일 순서대로)">자동 배열</button>
           <button id="btn-frame-all" class="btn btn-small" title="도곽(빨간·검은 테두리)을 자동으로 찾아 자르기·기울기·배율을 맞춤">도곽 자동 지정</button>
-          <button id="btn-frame-review" class="btn btn-small btn-ghost" title="확인이 필요한 도곽부터 차례로 열어 모서리를 고침">도곽 수정</button>
+          <button id="btn-review" class="btn btn-small btn-primary" title="원도마다 네 모서리를 4칸 확대 화면에서 확인하고 Enter로 넘김 (추천)">도곽 검수</button>
+          <button id="btn-frame-review" class="btn btn-small btn-ghost" title="한 장씩 큰 화면에서 모서리를 직접 찍기">도곽 한 장씩</button>
         </div>
         <div class="tool-group">
           <label class="inline">겹치기
@@ -385,6 +387,100 @@
   <input id="project-input" type="file" accept=".json,application/json" hidden>
   <input id="folder-input" type="file" webkitdirectory multiple hidden>
 
+  <!-- 모서리 검수 화면 -->
+  <dialog id="review-dialog" class="dialog dialog-review">
+    <div class="rv-head">
+      <div class="rv-head-l">
+        <h2>도곽 검수 <small id="rv-title" class="muted"></small></h2>
+        <div class="rv-progress"><span id="rv-progress"></span><span class="rv-track"><span id="rv-bar"></span></span></div>
+      </div>
+      <ol class="rv-steps" aria-label="할 일">
+        <li><b>①</b> 네 칸의 <span class="rv-dot rv-snap"></span>십자가 꼭짓점에 있는지 보기</li>
+        <li><b>②</b> 틀린 칸만 꼭짓점 클릭</li>
+        <li><b>③</b> 아래 좌표 숫자 확인</li>
+        <li><b>④</b> <kbd>Enter</kbd> → 다음 원도</li>
+      </ol>
+      <div class="rv-head-r">
+        <button id="rv-help" class="btn btn-small btn-ghost" title="사용법 (?)">사용법</button>
+        <button id="rv-close" class="btn btn-small btn-ghost">닫기</button>
+      </div>
+    </div>
+    <div class="rv-main">
+      <div id="rv-grid" class="rv-grid">
+        <div class="rv-pane" data-q="0"><canvas id="rv-pane-0"></canvas><span id="rv-tag-0" class="rv-tag"></span></div>
+        <div class="rv-pane" data-q="1"><canvas id="rv-pane-1"></canvas><span id="rv-tag-1" class="rv-tag"></span></div>
+        <div class="rv-pane" data-q="3"><canvas id="rv-pane-3"></canvas><span id="rv-tag-3" class="rv-tag"></span></div>
+        <div class="rv-pane" data-q="2"><canvas id="rv-pane-2"></canvas><span id="rv-tag-2" class="rv-tag"></span></div>
+        <div id="rv-loading" class="rv-loading" hidden>원본을 여는 중…</div>
+      </div>
+      <aside class="rv-side">
+        <div class="rv-ov"><canvas id="rv-overview"></canvas></div>
+        <p id="rv-info" class="rv-info"></p>
+        <h3>도곽 좌표 (모서리 숫자)</h3>
+        <div class="rv-coords">
+          <label class="field"><span>위 변</span><input id="rv-c-top" type="text" inputmode="decimal" placeholder="예: 700"></label>
+          <div class="rv-coords-mid">
+            <label class="field"><span>왼쪽 변</span><input id="rv-c-left" type="text" inputmode="decimal" placeholder="예: 750"></label>
+            <label class="field"><span>오른쪽 변</span><input id="rv-c-right" type="text" inputmode="decimal" placeholder="예: 875"></label>
+          </div>
+          <label class="field"><span>아래 변</span><input id="rv-c-bottom" type="text" inputmode="decimal" placeholder="예: 600"></label>
+        </div>
+        <p id="rv-c-how" class="muted small"></p>
+        <div class="rv-legend small">
+          <span><span class="rv-dot rv-snap"></span>도곽선에 맞춤</span>
+          <span><span class="rv-dot rv-pred"></span>확인 필요</span>
+          <span><span class="rv-dot rv-user"></span>직접 지정</span>
+        </div>
+        <label class="check check-inline small"><input id="rv-snap" type="checkbox" checked> 클릭하면 가까운 도곽선에 붙이기 (Alt+클릭: 그 자리 그대로)</label>
+        <div class="btn-row tight">
+          <button id="rv-recenter" class="btn btn-small btn-ghost" title="네 칸을 지금 모서리 위치로 다시 맞춤">칸 가운데로</button>
+          <button id="rv-reset" class="btn btn-small btn-ghost" title="앞 원도 기준으로 다시 미리 찍기">다시 예측</button>
+        </div>
+      </aside>
+    </div>
+    <div class="rv-foot">
+      <span class="rv-keys small"><kbd>Enter</kbd> 맞음·다음 · <kbd>Backspace</kbd> 이전 원도 · <kbd>1</kbd>~<kbd>4</kbd> 모서리 고르기 · <kbd>방향키</kbd> 1px (<kbd>Shift</kbd> 10px) · 휠·<kbd>+</kbd><kbd>-</kbd> 확대 · <kbd>?</kbd> 사용법</span>
+      <span class="spacer"></span>
+      <button id="rv-prev" class="btn">← 이전</button>
+      <button id="rv-skip" class="btn btn-ghost" title="이 원도는 확인하지 않고 넘어감">건너뛰기</button>
+      <button id="rv-next" class="btn btn-primary">확인 · 다음 (Enter)</button>
+    </div>
+    <div id="rv-guide" class="rv-guide" hidden>
+      <div class="rv-guide-card">
+        <h2>도곽 검수 사용법</h2>
+        <p class="muted">도곽(지도를 둘러싼 테두리)의 네 모서리를 원도마다 확인하는 화면입니다. 도구가 미리 찍어 둔 자리를 <b>확인만</b> 하면 됩니다.</p>
+        <ol class="rv-guide-steps">
+          <li><b>네 칸은 원도의 네 모서리</b>를 크게 확대한 것입니다 (위 줄: 왼쪽 위·오른쪽 위, 아래 줄: 왼쪽 아래·오른쪽 아래). 오른쪽 위의 작은 그림이 원도 전체입니다.</li>
+          <li><b>십자가 도곽 꼭짓점(두 선이 만나 끝나는 L자 모서리)에 있으면 맞은 것</b>입니다. 초록 = 도곽선에 맞춤, <span class="warn">주황 = 선을 못 찾아 확인 필요</span>, 파랑 = 직접 지정.</li>
+          <li>틀린 칸이 있으면 <b>그 칸에서 꼭짓점을 클릭</b>하세요. 가까운 도곽선에 자동으로 붙습니다. 미세 조정은 방향키(1px)로 합니다.</li>
+          <li>모서리 옆의 <b>좌표 숫자</b>(예: +700, +875)를 오른쪽 칸에서 확인합니다. 노란 칸은 앞 원도에서 미리 채운 값이니 숫자가 맞는지만 보면 됩니다. 몰라도 비워 두면 됩니다.</li>
+          <li>다 맞으면 <kbd>Enter</kbd>. 다음 원도는 <b>방금 확인한 원도의 모서리 위치를 기준으로</b> 미리 찍혀 나오므로, 대부분 Enter만 누르면 됩니다.</li>
+          <li>마지막 원도까지 마치면 좌표(또는 배치도)대로 자동 배열합니다. 중간에 닫아도 확인한 원도는 저장되고, 다시 열면 확인하지 않은 원도부터 이어집니다.</li>
+        </ol>
+        <div class="btn-row end">
+          <label class="check check-inline small"><input id="rv-guide-never" type="checkbox"> 다음부터 자동으로 보이지 않기</label>
+          <button id="rv-guide-ok" class="btn btn-primary">시작하기</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 전체 사용법 -->
+  <dialog id="help-dialog" class="dialog dialog-help">
+    <h2>지적원도 연결 도구 사용법</h2>
+    <ol class="help-steps">
+      <li><b>원도 불러오기</b> — [폴더 열기]로 묶음 폴더(또는 상위 폴더)를 고르거나, 원도 이미지를 끌어다 놓습니다. 파일 이름 순으로 정렬되어 첫 장(000)이 0번(표지·배치도)이 됩니다.</li>
+      <li><b>배치도 인식</b> — 자동으로 열리는 창에서 ① 배치도의 칸 하나를 드래그 → ② 번호 순서대로 열마다 긋기 → 적용. 흑백 배치도는 멀리 떨어진 칸을 하나 더 그리면 정확해집니다.</li>
+      <li><b>도곽 검수</b> (추천) — 원도마다 네 모서리를 4칸 확대 화면에서 확인하고 <kbd>Enter</kbd>로 넘깁니다. 모서리 좌표 숫자도 이때 함께 넣습니다.</li>
+      <li><b>배열</b> — 좌표를 넣었으면 [좌표로 배열], 아니면 [자동 배열](배치도대로). [원도 대응표]에서 번호와 원도의 짝을 확인할 수 있습니다.</li>
+      <li><b>경계 맞추기</b> — 연결 화면에서 원도를 끌거나 방향키로 미세 조정합니다. 겹치기는 [어둡게]가 기본입니다.</li>
+      <li><b>저장·내보내기</b> — [작업 저장](project.json)과 [연결 이미지 내보내기](PNG). 크롬·엣지에서 폴더로 연 작업은 그 폴더에 바로 저장됩니다.</li>
+    </ol>
+    <h3>자주 쓰는 단축키</h3>
+    <p class="small"><kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기 · <kbd>Ctrl</kbd>+<kbd>S</kbd> 작업 저장 · <kbd>F</kbd> 전체 보기 · 방향키 선택한 원도 1px 이동 (<kbd>Shift</kbd> 10px) · <kbd>[</kbd> <kbd>]</kbd> 0.1° 회전</p>
+    <div class="btn-row end"><button id="help-close" class="btn btn-primary">닫기</button></div>
+  </dialog>
+
   <dialog id="folder-dialog" class="dialog">
     <h2>묶음 고르기 <small id="folder-title" class="muted"></small></h2>
     <p class="muted small">불러올 원도 묶음(폴더)을 고르세요. 0번(표지·배치도)이 맨 앞에 오도록 파일 이름 순으로 정렬됩니다.</p>
@@ -404,6 +500,7 @@
   <script src="js/match.js"></script>
   <script src="js/coords.js"></script>
   <script src="js/folder.js"></script>
+  <script src="js/review.js"></script>
   <script src="js/export.js"></script>
   <script src="js/main.js"></script>
 </body>

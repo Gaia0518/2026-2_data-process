@@ -67,6 +67,9 @@
     App.initMatch();
     App.initCoords();
     App.initFolder();
+    App.initReview();
+    $('btn-help').addEventListener('click', () => $('help-dialog').showModal());
+    $('help-close').addEventListener('click', () => $('help-dialog').close());
 
     App.on('change', () => { renderAll(); App.autosave(); });
     App.on('select', () => { App.renderList(); App.renderPanel(); App.requestDraw(); });
@@ -207,6 +210,6 @@
     }
 
     renderAll();
-    App.status('원도 이미지를 끌어다 놓거나 [파일 추가]를 누르세요. 0번(배치도)을 포함해 한 지역 묶음을 한 번에 불러오면 됩니다.');
+    App.status('시작: [폴더 열기]로 원도 묶음을 고르거나 원도 이미지를 끌어다 놓으세요. 순서는 위의 [사용법]을 보세요 (배치도 인식 → 도곽 검수 → 배열 → 저장).');
   });
 })(window.App);
