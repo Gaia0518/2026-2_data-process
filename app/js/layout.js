@@ -29,7 +29,7 @@
   };
 
   // 도엽 번호: 원도에 적힌 도면 번호가 있으면 그것, 없으면 파일 순서(이름_번호)
-  App.sheetNumber = (s) => (s.sheetNo === '—' ? null : App.parseSheetNo(s.sheetNo) ?? S.sheets.indexOf(s));
+  App.sheetNumber = (s) => (s.sheetNo === '—' ? null : App.parseSheetNo(s.sheetNo) ?? App.fileNo(s));
 
   const ORDERS = {
     'col-rtl': (a, b) => b.col - a.col || a.row - b.row, // 오른쪽 열부터, 위 → 아래 (지적원도에서 흔한 순서)

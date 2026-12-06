@@ -177,7 +177,7 @@
         const s = App.byId(id);
         if (!s || !s.display.visible) continue;
         const [cx, cy] = toScreen(s.transform.x, s.transform.y);
-        const idx = S.sheets.indexOf(s);
+        const idx = App.fileNo ? App.fileNo(s) : S.sheets.indexOf(s);
         const label = s.sheetNo ? `${idx} · ${s.sheetNo}` : String(idx);
         const tw = ctx.measureText(label).width + 14;
         ctx.fillStyle = s.id === S.selectedId ? getVar('--accent') : 'rgba(30,40,38,.72)';

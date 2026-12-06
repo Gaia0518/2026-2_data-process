@@ -68,11 +68,24 @@
     if (!nameEl.dataset.edited) nameEl.value = auto;
     const name = nameEl.value.trim() || '원도';
     const n = S.sheets.length;
-    const rows = S.sheets.slice(0, 4).map((s, i) => `<tr><td>${i}</td><td><b>${App.escapeHTML(name)}_${i}${s.ext.toLowerCase()}</b>${i === 0 ? ' <span class="tag">표지·배치도</span>' : ''}</td><td class="muted">${App.escapeHTML(s.originalName)}</td></tr>`);
+    // 원래 파일 이름에 번호가 있고 빠진 번호가 있으면 '원래 번호 유지'를 권함
+    const nos = S.sheets.map(App.origNo);
+    const hasNos = n > 1 && nos.every((x) => x != null);
+    const missing = [];
+    if (hasNos) { const set = new Set(nos); for (let k = Math.min(...nos); k <= Math.max(...nos); k++) if (!set.has(k)) missing.push(k); }
+    const keepBox = $('nm-keep-row');
+    keepBox.hidden = !hasNos;
+    $('nm-keep-hint').innerHTML = missing.length
+      ? `<b class="warn">원래 번호에 빠진 번호가 있습니다 (${missing.slice(0, 8).join(', ')}${missing.length > 8 ? ' …' : ''}).</b> 순서대로 매기면 그 뒤 원도의 번호가 실제 도엽 번호와 어긋나므로 <b>원래 번호 유지</b>를 권합니다.`
+      : '원래 파일 이름의 번호를 그대로 씁니다.';
+    if (missing.length && !keepBox.dataset.touched) $('nm-keep').checked = true;
+    const keep = hasNos && $('nm-keep').checked;
+    const no = (s, i) => (keep ? App.origNo(s) : i);
+    const rows = S.sheets.slice(0, 4).map((s, i) => `<tr><td>${i}</td><td><b>${App.escapeHTML(name)}_${no(s, i)}${s.ext.toLowerCase()}</b>${i === 0 ? ' <span class="tag">표지·배치도</span>' : ''}</td><td class="muted">${App.escapeHTML(s.originalName)}</td></tr>`);
     if (n > 5) rows.push(`<tr><td colspan="3" class="muted">… (${n - 5}장 더)</td></tr>`);
-    if (n > 4) { const s = S.sheets[n - 1]; rows.push(`<tr><td>${n - 1}</td><td><b>${App.escapeHTML(name)}_${n - 1}${s.ext.toLowerCase()}</b></td><td class="muted">${App.escapeHTML(s.originalName)}</td></tr>`); }
+    if (n > 4) { const s = S.sheets[n - 1]; rows.push(`<tr><td>${n - 1}</td><td><b>${App.escapeHTML(name)}_${no(s, n - 1)}${s.ext.toLowerCase()}</b></td><td class="muted">${App.escapeHTML(s.originalName)}</td></tr>`); }
     $('nm-preview').innerHTML = n ? rows.join('') : '<tr><td class="muted">원도를 불러오면 여기에 새 이름이 보입니다.</td></tr>';
-    $('nm-count').textContent = n ? `원도 ${n}장 → ${name}_0 ~ ${name}_${n - 1}` : '';
+    $('nm-count').textContent = n ? `원도 ${n}장 → ${name}_${no(S.sheets[0], 0)} ~ ${name}_${no(S.sheets[n - 1], n - 1)}` : '';
     $('nm-folder-save').hidden = !(S.folder && S.folder.handle);
   }
 
@@ -88,6 +101,8 @@
     refreshNow(); $('nm-n2').value = nw.gun || ''; refreshNow(); $('nm-n3').value = nw.dong || ''; refreshNow();
     $('nm-name').dataset.edited = pl.name && pl.name !== makeName() ? '1' : '';
     $('nm-name').value = pl.name || makeName();
+    $('nm-keep-row').dataset.touched = pl.name ? '1' : '';
+    $('nm-keep').checked = !!pl.keepNumbers;
     preview();
     $('naming-dialog').showModal();
   };
@@ -98,13 +113,15 @@
     App.checkpoint();
     S.place = {
       name,
+      keepNumbers: !$('nm-keep-row').hidden && $('nm-keep').checked,
       old: { sido: $('nm-o1').value, gun: $('nm-o2').value, myeon: $('nm-o3').value, ri: $('nm-o4').value.trim() },
       now: { sido: $('nm-n1').value, gun: $('nm-n2').value, dong: $('nm-n3').value },
     };
     S.project = name;
     App.logOp('rename');
     App.emit('change');
-    App.status(`파일 이름을 '${name}_0 ~ ${name}_${S.sheets.length - 1}'으로 정했습니다. 이 번호가 도엽 번호의 기본값이 됩니다.`);
+    const n = S.sheets.length;
+    App.status(`파일 이름을 '${name}_${App.fileNo(S.sheets[0])} ~ ${name}_${App.fileNo(S.sheets[n - 1])}'으로 정했습니다. 이 번호가 도엽 번호의 기본값이 됩니다.`);
     return true;
   }
 
@@ -133,6 +150,7 @@
       refreshNow();
     });
     $('nm-o4').addEventListener('input', preview);
+    $('nm-keep').addEventListener('change', () => { $('nm-keep-row').dataset.touched = '1'; preview(); });
     $('nm-with-sido').addEventListener('change', preview);
     $('nm-name').addEventListener('input', () => { $('nm-name').dataset.edited = '1'; preview(); });
     $('nm-name-reset').addEventListener('click', () => { $('nm-name').dataset.edited = ''; preview(); });

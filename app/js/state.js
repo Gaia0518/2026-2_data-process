@@ -25,10 +25,16 @@
   App.layoutSheet = () => S.sheets[0] || null;
   App.mapSheets = () => S.sheets.slice(1); // 연결 대상(1~n번)
 
+  // 원래 파일 이름 앞의 번호 (예: '010_BJCA785141.jpg' → 10). 없으면 null
+  App.origNo = (sheet) => { const m = /^(\d+)[_\-\s.]/.exec(sheet.originalName); return m ? parseInt(m[1], 10) : null; };
+  // 파일 번호: 기본은 순서(0번부터), '원래 번호 유지'면 원래 파일 이름의 번호 (빠진 도엽이 있어도 번호가 어긋나지 않음)
+  App.fileNo = (sheet) => {
+    if (S.place && S.place.keepNumbers) { const n = App.origNo(sheet); if (n != null) return n; }
+    return S.sheets.indexOf(sheet);
+  };
   App.newName = (sheet) => {
-    const idx = S.sheets.indexOf(sheet);
     const base = S.project.trim() || '원도';
-    return `${base}_${idx}${sheet.ext.toLowerCase()}`;
+    return `${base}_${App.fileNo(sheet)}${sheet.ext.toLowerCase()}`;
   };
 
   App.cropSize = (s) => (App.isRectified && App.isRectified(s) ? App.rectSize(s) : {
