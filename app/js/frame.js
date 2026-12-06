@@ -219,13 +219,20 @@
 
   App.openFrameDialog = (s) => {
     if (!s || S.sheets.indexOf(s) < 1) return App.toast('연결 화면에서 도면을 먼저 선택하세요.');
+    if (sheet && sheet !== s && sheet._full) { sheet._full.close && sheet._full.close(); sheet._full = null; } // 다음 도면으로 넘어갈 때 이전 원본 해제
     sheet = s;
     pts = s.frame ? s.frame.corners.map((c) => c.slice()) : [];
     snapInfo = pts.map(() => false);
     $('frame-preview').checked = false;
+    const ref = App.refFrame(s);
+    $('frame-one').disabled = !ref;
+    $('frame-one-label').title = ref ? `기준 크기 ${Math.round(ref.w)}×${Math.round(ref.h)}px (다른 원도 도곽의 가운데 값)` : '다른 원도의 도곽을 먼저 하나 지정하세요';
+    if (!ref) $('frame-one').checked = false;
     $('frame-rectify').checked = sheet.frame ? sheet.frame.rectify !== false : true;
     $('frame-dialog').showModal();
     requestAnimationFrame(() => { fitFrame(); render(); });
+    // 모서리 맞추기용 원본을 창이 열려 있는 동안 한 번만 해독해 둠 (클릭마다 원본 JPEG를 해독하면 수 초씩 걸림)
+    if (!s._full) createImageBitmap(s.file).then((bmp) => { if (sheet === s) s._full = bmp; else bmp.close && bmp.close(); }).catch(() => {});
   };
 
   function fitFrame() {
@@ -349,7 +356,10 @@
       $('frame-apply').disabled = false;
       $('frame-apply-next').disabled = false;
     } else {
-      info.textContent = `${CORNER_NAMES[next]} 모서리를 클릭하세요. (휠: 확대 · 끌기: 이동 · Backspace: 하나 지우기)`;
+      const ref = $('frame-one').checked && next === 0 && App.refFrame(sheet);
+      info.textContent = ref
+        ? `가장 잘 보이는 모서리 하나를 클릭하세요. 기준 크기(${Math.round(ref.w)}×${Math.round(ref.h)}px)의 사각형을 놓고 나머지 모서리를 도곽선에 맞춥니다. (휠: 확대 · 끌기: 이동)`
+        : `${CORNER_NAMES[next]} 모서리를 클릭하세요. (휠: 확대 · 끌기: 이동 · Backspace: 하나 지우기)`;
       $('frame-apply').disabled = true;
       $('frame-apply-next').disabled = true;
     }
@@ -364,9 +374,51 @@
     return -1;
   }
 
+  /* ---------- 한 모서리로 지정 ----------
+   * 같은 묶음의 원도는 도곽 크기가 거의 같다 (원본: 동운정 약 3753×2949px, 남산정 약 4475×3570px).
+   * 모서리 하나를 클릭 → 도곽선에 맞춤 → 기준 크기의 사각형으로 나머지 세 모서리를 예측 →
+   * 예측한 모서리를 각각 가까운 도곽선에 다시 맞춤(기울기·스캔 크기 차이 흡수). 못 찾으면 예측 위치 그대로(주황).
+   */
+  App.refFrame = (except) => {
+    const ms = App.mapSheets().filter((s) => s !== except && s.frame).map((s) => App.frameMetrics(s.frame.corners));
+    if (!ms.length) return S.frameSize ? { w: S.frameSize.w, h: S.frameSize.h, angle: 0 } : null;
+    const med = (a) => { const b = a.slice().sort((x, y) => x - y); return b[b.length >> 1]; };
+    return { w: med(ms.map((m) => m.w)), h: med(ms.map((m) => m.h)), angle: med(ms.map((m) => m.angle)) };
+  };
+  async function oneClickFrame(x, y) {
+    const ref = App.refFrame(sheet);
+    const q = x < sheet.w / 2 ? (y < sheet.h / 2 ? 0 : 3) : (y < sheet.h / 2 ? 1 : 2);
+    let ax = x, ay = y, aSnap = false;
+    if ($('frame-snap').checked) { const r = await App.snapCorner(sheet, x, y, q); ax = r.x; ay = r.y; aSnap = r.snapped; }
+    const a = (ref.angle * Math.PI) / 180, cs = Math.cos(a), sn = Math.sin(a);
+    const rel = [[0, 0], [ref.w, 0], [ref.w, ref.h], [0, ref.h]].map(([u, v]) => [u * cs - v * sn, u * sn + v * cs]);
+    const tl = [ax - rel[q][0], ay - rel[q][1]];
+    const out = [], info = [];
+    for (let c = 0; c < 4; c++) {
+      if (c === q) { out.push([ax, ay]); info.push(aSnap); continue; }
+      const px = App.clamp(tl[0] + rel[c][0], 0, sheet.w - 1), py = App.clamp(tl[1] + rel[c][1], 0, sheet.h - 1);
+      let p = [px, py], ok = false;
+      if ($('frame-snap').checked) {
+        const r = await App.snapCorner(sheet, px, py, c);
+        // 예측 위치에서 너무 멀리 가면(기준 크기의 2.5% 초과) 버림
+        if (r.snapped && Math.hypot(r.x - px, r.y - py) < Math.max(ref.w, ref.h) * 0.025) { p = [r.x, r.y]; ok = true; }
+      }
+      out.push(p); info.push(ok);
+    }
+    pts = out; snapInfo = info;
+    App.logOp('frameOneClick');
+  }
+  App._oneClickFrame = async (s, x, y) => { sheet = s; await oneClickFrame(x, y); return { pts, snapInfo }; }; // 시험용
+
   async function addOrMove(i, x, y) {
     x = App.clamp(x, 0, sheet.w - 1);
     y = App.clamp(y, 0, sheet.h - 1);
+    if (i < 0 && pts.length === 0 && $('frame-one').checked && App.refFrame(sheet)) {
+      await oneClickFrame(x, y);
+      if ($('frame-autozoom').checked) fitFrame();
+      $('frame-preview').checked = true;
+      return render();
+    }
     let snapped = false;
     if ($('frame-snap').checked) {
       const r = await App.snapCorner(sheet, x, y, i < 0 ? pts.length : i);
@@ -464,8 +516,12 @@
         render();
       }
     });
-    $('frame-dialog').addEventListener('close', () => { sheet = null; });
+    $('frame-dialog').addEventListener('close', () => {
+      if (sheet && sheet._full) { sheet._full.close && sheet._full.close(); sheet._full = null; }
+      sheet = null;
+    });
     $('frame-preview').addEventListener('change', render);
+    $('frame-one').addEventListener('change', render);
     $('frame-rectify').addEventListener('change', render);
     $('frame-clear').addEventListener('click', () => { pts = []; snapInfo = []; fitFrame(); render(); });
     $('frame-fit').addEventListener('click', () => { fitFrame(); render(); });
