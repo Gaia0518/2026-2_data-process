@@ -16,7 +16,7 @@
   let list = [], idx = 0, sheet = null;
   let pts = [], state = [], active = 0; // state: 'snap' | 'pred' | 'user'
   let views = []; // 칸마다 보여 주는 중심 (원본 px)
-  let zoom = 1; // 칸 확대 배율 (1 = 기본)
+  let zooms = [1, 1, 1, 1]; // 칸마다 확대 배율 (1 = 기본)
   let coordPred = {}; // 미리 채운 좌표 칸 표시
   let busy = false;
 
@@ -78,7 +78,20 @@
 
   /* ---------- 그리기 ---------- */
   const paneCanvas = (q) => $('rv-pane-' + q);
-  function viewSize() { return Math.max(sheet.w, sheet.h) * 0.045 / zoom; } // 칸에 보이는 범위(원본 px)
+  function viewSize(q) { return Math.max(sheet.w, sheet.h) * 0.045 / zooms[q]; } // 칸에 보이는 범위(원본 px)
+  // 칸 q를 화면 점 (sx, sy)을 중심으로 f배 확대 (그 점 아래 지도가 제자리에 있도록)
+  function zoomPane(q, f, sx, sy) {
+    const cv = paneCanvas(q), m = cv._map;
+    const nz = App.clamp(zooms[q] * f, 0.25, 8);
+    if (m && sx != null) {
+      const wx = (sx - m.ox) / m.k, wy = (sy - m.oy) / m.k; // 커서 아래 원본 좌표
+      const r = cv.getBoundingClientRect(), k2 = m.k * (nz / zooms[q]);
+      views[q] = [wx - (sx - r.width / 2) / k2, wy - (sy - r.height / 2) / k2];
+    }
+    zooms[q] = nz;
+    drawPane(q);
+  }
+  function resetPane(q) { zooms[q] = 1; views[q] = pts[q].slice(); drawPane(q); }
 
   function drawPane(q) {
     const cv = paneCanvas(q), wrap = cv.parentElement.getBoundingClientRect();
@@ -88,7 +101,7 @@
     const ctx = cv.getContext('2d');
     ctx.setTransform(d, 0, 0, d, 0, 0);
     ctx.fillStyle = '#2f3533'; ctx.fillRect(0, 0, wrap.width, wrap.height);
-    const V = viewSize(), k = Math.min(wrap.width, wrap.height) / V;
+    const V = viewSize(q), k = Math.min(wrap.width, wrap.height) / V;
     const [vx, vy] = views[q];
     const ox = wrap.width / 2 - vx * k, oy = wrap.height / 2 - vy * k;
     const img = sheet._full || sheet.preview, ik = img === sheet.preview ? sheet.preview.width / sheet.w : 1;
@@ -111,7 +124,7 @@
     ctx.beginPath(); ctx.arc(a, b, 5, 0, Math.PI * 2); ctx.stroke();
     cv._map = { k, ox, oy };
     const tag = $('rv-tag-' + q);
-    tag.textContent = `${q + 1} ${NAMES[q]} · ${{ snap: '도곽선에 맞춤', pred: '확인 필요 (선을 못 찾음)', user: '직접 지정' }[state[q]]}`;
+    tag.textContent = `${q + 1} ${NAMES[q]} · ${{ snap: '도곽선에 맞춤', pred: '확인 필요 (선을 못 찾음)', user: '직접 지정' }[state[q]]}${zooms[q] !== 1 ? ` · ×${App.round(zooms[q], 1)}` : ''}`;
     tag.className = 'rv-tag rv-' + state[q];
     cv.parentElement.classList.toggle('is-active', q === active);
   }
@@ -231,7 +244,7 @@
     x = App.clamp(x, 0, sheet.w - 1); y = App.clamp(y, 0, sheet.h - 1);
     if (!exact && $('rv-snap').checked) {
       // 확대 화면에서 누른 곳 근처(보이는 범위의 15%)에서만 도곽선을 찾음
-      const r = await App.snapCorner(sheet, x, y, q, { r: Math.max(6, Math.round(viewSize() * 0.15)) });
+      const r = await App.snapCorner(sheet, x, y, q, { r: Math.max(6, Math.round(viewSize(q) * 0.15)) });
       if (r.snapped) { x = r.x; y = r.y; }
     }
     pts[q] = [x, y]; state[q] = 'user'; active = q;
@@ -256,8 +269,9 @@
       state[active] = 'user';
       return render();
     }
-    if (e.key === '+' || e.key === '=') { zoom = Math.min(4, zoom * 1.4); return render(); }
-    if (e.key === '-') { zoom = Math.max(0.35, zoom / 1.4); return render(); }
+    if (e.key === '+' || e.key === '=') return zoomPane(active, 1.4);
+    if (e.key === '-') return zoomPane(active, 1 / 1.4);
+    if (e.key === '0') return resetPane(active);
     if (e.key === '?') return showGuide();
   }
 
@@ -273,7 +287,7 @@
     if (!list.length) return App.toast('먼저 원도를 불러오세요.');
     let start = startSheet ? list.indexOf(startSheet) : list.findIndex((s) => !(s.frame && s.frame.reviewed));
     if (start < 0) start = 0;
-    zoom = 1;
+    zooms = [1, 1, 1, 1];
     $('review-dialog').showModal();
     let seen = false;
     try { seen = localStorage.getItem('jijeok-connect:review-guide') === '1'; } catch (e) { /* 무시 */ }
@@ -284,12 +298,45 @@
   App.initReview = () => {
     for (const q of [0, 1, 2, 3]) {
       const cv = paneCanvas(q);
-      cv.addEventListener('click', (e) => {
+      // 끌기: 그 칸만 이동 · 끌지 않고 클릭: 꼭짓점 지정 · 휠: 그 칸만 커서 중심으로 확대·축소
+      let drag = null;
+      cv.addEventListener('pointerdown', (e) => {
+        cv.setPointerCapture(e.pointerId);
+        drag = { x: e.clientX, y: e.clientY, view: views[q].slice(), moved: false, btn: e.button };
+      });
+      cv.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+        drag.moved = true;
+        cv.style.cursor = 'grabbing';
+        const k = cv._map ? cv._map.k : 1;
+        views[q] = [drag.view[0] - dx / k, drag.view[1] - dy / k];
+        drawPane(q);
+      });
+      cv.addEventListener('pointerup', (e) => {
+        const d = drag; drag = null;
+        cv.style.cursor = '';
+        if (!d || d.moved || d.btn !== 0) return;
         const m = cv._map; if (!m) return;
         const r = cv.getBoundingClientRect();
         setCorner(q, (e.clientX - r.left - m.ox) / m.k, (e.clientY - r.top - m.oy) / m.k, e.altKey);
       });
-      cv.addEventListener('wheel', (e) => { e.preventDefault(); zoom = App.clamp(zoom * Math.exp(-e.deltaY * 0.0015), 0.35, 4); render(); }, { passive: false });
+      cv.addEventListener('contextmenu', (e) => e.preventDefault());
+      cv.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const r = cv.getBoundingClientRect();
+        zoomPane(q, Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+      }, { passive: false });
+      cv.addEventListener('dblclick', () => resetPane(q));
+      const tools = cv.parentElement.querySelector('.rv-tools');
+      tools.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-z]'); if (!b) return;
+        e.stopPropagation();
+        if (b.dataset.z === 'in') zoomPane(q, 1.4);
+        else if (b.dataset.z === 'out') zoomPane(q, 1 / 1.4);
+        else resetPane(q);
+      });
     }
     // 칸 배치 순서대로 DOM에 넣었으므로 여기서는 이벤트만
     window.addEventListener('keydown', onKey);
@@ -305,7 +352,7 @@
       sheet.frame = f;
       pts = p.pts; state = p.state; views = pts.map((c) => c.slice()); render();
     });
-    $('rv-recenter').addEventListener('click', () => { views = pts.map((c) => c.slice()); render(); });
+    $('rv-recenter').addEventListener('click', () => { views = pts.map((c) => c.slice()); zooms = [1, 1, 1, 1]; render(); });
     $('rv-help').addEventListener('click', showGuide);
     $('rv-guide-ok').addEventListener('click', hideGuide);
     $('review-dialog').addEventListener('close', () => {

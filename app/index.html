@@ -412,10 +412,10 @@
     </div>
     <div class="rv-main">
       <div id="rv-grid" class="rv-grid">
-        <div class="rv-pane" data-q="0"><canvas id="rv-pane-0"></canvas><span id="rv-tag-0" class="rv-tag"></span></div>
-        <div class="rv-pane" data-q="1"><canvas id="rv-pane-1"></canvas><span id="rv-tag-1" class="rv-tag"></span></div>
-        <div class="rv-pane" data-q="3"><canvas id="rv-pane-3"></canvas><span id="rv-tag-3" class="rv-tag"></span></div>
-        <div class="rv-pane" data-q="2"><canvas id="rv-pane-2"></canvas><span id="rv-tag-2" class="rv-tag"></span></div>
+        <div class="rv-pane" data-q="0"><canvas id="rv-pane-0"></canvas><span id="rv-tag-0" class="rv-tag"></span><span class="rv-tools"><button data-z="in" title="이 칸 확대 (+)">＋</button><button data-z="out" title="이 칸 축소 (-)">－</button><button data-z="reset" title="이 칸 처음 보기 (0, 더블클릭)">↺</button></span></div>
+        <div class="rv-pane" data-q="1"><canvas id="rv-pane-1"></canvas><span id="rv-tag-1" class="rv-tag"></span><span class="rv-tools"><button data-z="in" title="이 칸 확대 (+)">＋</button><button data-z="out" title="이 칸 축소 (-)">－</button><button data-z="reset" title="이 칸 처음 보기 (0, 더블클릭)">↺</button></span></div>
+        <div class="rv-pane" data-q="3"><canvas id="rv-pane-3"></canvas><span id="rv-tag-3" class="rv-tag"></span><span class="rv-tools"><button data-z="in" title="이 칸 확대 (+)">＋</button><button data-z="out" title="이 칸 축소 (-)">－</button><button data-z="reset" title="이 칸 처음 보기 (0, 더블클릭)">↺</button></span></div>
+        <div class="rv-pane" data-q="2"><canvas id="rv-pane-2"></canvas><span id="rv-tag-2" class="rv-tag"></span><span class="rv-tools"><button data-z="in" title="이 칸 확대 (+)">＋</button><button data-z="out" title="이 칸 축소 (-)">－</button><button data-z="reset" title="이 칸 처음 보기 (0, 더블클릭)">↺</button></span></div>
         <div id="rv-loading" class="rv-loading" hidden>원본을 여는 중…</div>
       </div>
       <aside class="rv-side">
@@ -444,7 +444,7 @@
       </aside>
     </div>
     <div class="rv-foot">
-      <span class="rv-keys small"><kbd>Enter</kbd> 맞음·다음 · <kbd>Backspace</kbd> 이전 원도 · <kbd>1</kbd>~<kbd>4</kbd> 모서리 고르기 · <kbd>방향키</kbd> 1px (<kbd>Shift</kbd> 10px) · 휠·<kbd>+</kbd><kbd>-</kbd> 확대 · <kbd>?</kbd> 사용법</span>
+      <span class="rv-keys small"><kbd>Enter</kbd> 맞음·다음 · <kbd>Backspace</kbd> 이전 원도 · <kbd>1</kbd>~<kbd>4</kbd> 모서리 고르기 · <kbd>방향키</kbd> 1px (<kbd>Shift</kbd> 10px) · 칸마다: 휠 확대·축소, 끌기 이동, 더블클릭 처음 보기 · <kbd>?</kbd> 사용법</span>
       <span class="spacer"></span>
       <button id="rv-prev" class="btn">← 이전</button>
       <button id="rv-skip" class="btn btn-ghost" title="이 원도는 확인하지 않고 넘어감">건너뛰기</button>
@@ -455,9 +455,9 @@
         <h2>도곽 검수 사용법</h2>
         <p class="muted">도곽(지도를 둘러싼 테두리)의 네 모서리를 원도마다 확인하는 화면입니다. 도구가 미리 찍어 둔 자리를 <b>확인만</b> 하면 됩니다.</p>
         <ol class="rv-guide-steps">
-          <li><b>네 칸은 원도의 네 모서리</b>를 크게 확대한 것입니다 (위 줄: 왼쪽 위·오른쪽 위, 아래 줄: 왼쪽 아래·오른쪽 아래). 오른쪽 위의 작은 그림이 원도 전체입니다.</li>
+          <li><b>네 칸은 원도의 네 모서리</b>를 크게 확대한 것입니다 (위 줄: 왼쪽 위·오른쪽 위, 아래 줄: 왼쪽 아래·오른쪽 아래). 오른쪽 위의 작은 그림이 원도 전체입니다. <b>칸마다 따로</b> 휠로 확대·축소하고, 끌어서 옮기고, 더블클릭(또는 ↺)으로 처음 보기로 돌아갑니다.</li>
           <li><b>십자가 도곽 꼭짓점(두 선이 만나 끝나는 L자 모서리)에 있으면 맞은 것</b>입니다. 초록 = 도곽선에 맞춤, <span class="warn">주황 = 선을 못 찾아 확인 필요</span>, 파랑 = 직접 지정.</li>
-          <li>틀린 칸이 있으면 <b>그 칸에서 꼭짓점을 클릭</b>하세요. 가까운 도곽선에 자동으로 붙습니다. 미세 조정은 방향키(1px)로 합니다.</li>
+          <li>틀린 칸이 있으면 <b>그 칸에서 꼭짓점을 클릭</b>하세요 (끌지 않고 짧게 누르기). 가까운 도곽선에 자동으로 붙습니다. 미세 조정은 방향키(1px)로 합니다.</li>
           <li>모서리 옆의 <b>좌표 숫자</b>(예: +700, +875)를 오른쪽 칸에서 확인합니다. 노란 칸은 앞 원도에서 미리 채운 값이니 숫자가 맞는지만 보면 됩니다. 몰라도 비워 두면 됩니다.</li>
           <li>다 맞으면 <kbd>Enter</kbd>. 다음 원도는 <b>방금 확인한 원도의 모서리 위치를 기준으로</b> 미리 찍혀 나오므로, 대부분 Enter만 누르면 됩니다.</li>
           <li>마지막 원도까지 마치면 좌표(또는 배치도)대로 자동 배열합니다. 중간에 닫아도 확인한 원도는 저장되고, 다시 열면 확인하지 않은 원도부터 이어집니다.</li>
