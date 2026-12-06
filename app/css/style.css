@@ -301,6 +301,25 @@ kbd { font: 600 11px/1 system-ui, sans-serif; padding: 2px 5px; border: 1px soli
 .rv-guide-steps li, .help-steps li { margin-bottom: 6px; }
 .dialog.dialog-help { width: min(680px, calc(100vw - 32px)); }
 
+/* ---------- 지명으로 이름 정하기 ---------- */
+.naming-box { display: flex; flex-direction: column; gap: 6px; }
+.naming-box .btn { align-self: flex-start; }
+.dialog.dialog-naming { width: min(860px, calc(100vw - 32px)); }
+.dialog-naming h2 { margin: 0 0 4px; font-size: 17px; }
+.nm-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; }
+.nm-set { border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px 12px; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.nm-set legend { font-weight: 600; padding: 0 4px; }
+.nm-set select, .nm-name-row input { border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; background: #fff; font-size: 13px; }
+.nm-set select:disabled { background: var(--surface-2); }
+.nm-name-row { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.nm-name-row .field { flex: 1; min-width: 260px; }
+.nm-name-row input { font-size: 15px; font-weight: 600; }
+.nm-preview-head { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.nm-preview { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 4px; }
+.nm-preview td { padding: 3px 6px; border-bottom: 1px solid var(--surface-2); }
+.nm-preview td:first-child { width: 36px; color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .nm-cols { grid-template-columns: 1fr; } }
+
 /* ---------- 하단 ---------- */
 .statusbar {
   display: flex; justify-content: space-between; gap: 16px;

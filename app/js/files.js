@@ -114,8 +114,10 @@
               try { await App.runAutoFrame({ quiet: true }); } catch (e) { console.error(e); }
             }
             const placed = S.layout || App.mapSheets().every((x) => App.hasCoords && App.hasCoords(x));
-            if (!placed) App.openLayoutDialog();
-            else App.status('저장된 작업을 이어서 열었습니다.');
+            const next = () => { if (!placed) App.openLayoutDialog(); else App.status('저장된 작업을 이어서 열었습니다.'); };
+            // 1단계: 이름(지명)을 아직 정하지 않았으면 이름 정하기 → 이어서 배치도 인식
+            if (!S.place && App.openNaming) App.openNaming({ after: next });
+            else next();
           }, 50);
         }
       }
@@ -174,18 +176,45 @@
     if (!S.sheets.length) return App.toast('먼저 원도를 불러오세요.');
     App.status('정리된 사본을 묶는 중…');
     const entries = [];
-    const rows = ['순서,새 파일명,원래 파일명,도면 번호'];
     for (let i = 0; i < S.sheets.length; i++) {
       const s = S.sheets[i];
-      const name = App.newName(s);
-      entries.push({ name, data: new Uint8Array(await s.file.arrayBuffer()) });
-      rows.push([i, name, s.originalName, i === 0 ? '배치도' : s.sheetNo].map(csvCell).join(','));
+      entries.push({ name: App.newName(s), data: new Uint8Array(await s.file.arrayBuffer()) });
     }
-    const csv = '﻿' + rows.join('\r\n');
+    const csv = nameTable();
     entries.push({ name: `${S.project || '원도'}_이름표.csv`, data: new TextEncoder().encode(csv) });
     App.download(App.makeZip(entries), `${S.project || '원도'}_정리본.zip`);
     App.logOp('rename');
     App.status(`정리된 사본 ${S.sheets.length}장과 이름표를 내려받았습니다.`);
+  };
+
+  // 이름표(CSV): 순서, 새 파일명, 원래 파일명, 도면 번호, 일제강점기 지명, 현재 지명
+  function nameTable() {
+    const old = App.placeText ? App.placeText('old') : '', now = App.placeText ? App.placeText('now') : '';
+    const rows = ['순서,새 파일명,원래 파일명,도면 번호,일제강점기 지명,현재 지명'];
+    S.sheets.forEach((s, i) => rows.push([i, App.newName(s), s.originalName, i === 0 ? '표지·배치도' : s.sheetNo || i, old, now].map(csvCell).join(',')));
+    return '﻿' + rows.join('\r\n');
+  }
+
+  // 폴더에서 연 경우: 그 폴더 안 '정리본_이름' 폴더에 새 이름으로 사본 저장
+  App.saveRenamedToFolder = async () => {
+    const h = S.folder && S.folder.handle;
+    if (!h) return App.downloadRenamed();
+    try {
+      if (h.requestPermission && (await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return App.downloadRenamed();
+      const sub = await h.getDirectoryHandle(`정리본_${S.project || '원도'}`, { create: true });
+      const put = async (name, data) => { const w = await (await sub.getFileHandle(name, { create: true })).createWritable(); await w.write(data); await w.close(); };
+      for (let i = 0; i < S.sheets.length; i++) {
+        App.status(`정리본 폴더에 저장하는 중… (${i + 1}/${S.sheets.length})`);
+        await put(App.newName(S.sheets[i]), S.sheets[i].file);
+      }
+      await put(`${S.project || '원도'}_이름표.csv`, new Blob([nameTable()], { type: 'text/csv' }));
+      App.logOp('rename');
+      App.status(`'${S.folder.name}/정리본_${S.project}' 폴더에 새 이름의 사본 ${S.sheets.length}장과 이름표를 저장했습니다.`);
+    } catch (e) {
+      console.error(e);
+      App.toast('폴더에 저장하지 못해 ZIP으로 받습니다.');
+      return App.downloadRenamed();
+    }
   };
 
   function csvCell(v) {
@@ -200,6 +229,8 @@
     const el = listEl();
     const nameInput = document.getElementById('project-name');
     if (document.activeElement !== nameInput) nameInput.value = S.project;
+    const ps = document.getElementById('place-summary');
+    if (ps) ps.textContent = S.place ? [App.placeText('old') && `일제강점기: ${App.placeText('old')}`, App.placeText('now') && `현재: ${App.placeText('now')}`].filter(Boolean).join(' · ') : '';
     document.getElementById('sheet-count').textContent = S.sheets.length
       ? `0번 + ${S.sheets.length - 1}장`
       : '';

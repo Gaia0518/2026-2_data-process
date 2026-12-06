@@ -68,6 +68,7 @@
     App.initCoords();
     App.initFolder();
     App.initReview();
+    App.initNaming();
     $('btn-help').addEventListener('click', () => $('help-dialog').showModal());
     $('help-close').addEventListener('click', () => $('help-dialog').close());
 

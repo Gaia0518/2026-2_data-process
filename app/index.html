@@ -42,10 +42,14 @@
         <h2>원본 도면 <small id="sheet-count"></small></h2>
         <button id="btn-add" class="btn btn-small">＋ 파일 추가</button>
       </div>
-      <label class="field">
-        <span>공통 이름 (새 파일명: 이름_번호)</span>
-        <input id="project-name" type="text" placeholder="예: 남산정" autocomplete="off">
-      </label>
+      <div class="naming-box">
+        <label class="field">
+          <span>파일 이름 (새 파일명: 이름_0, 이름_1 …)</span>
+          <input id="project-name" type="text" placeholder="예: 대구부_대구면_남산정·대명정" autocomplete="off">
+        </label>
+        <button id="btn-naming" class="btn btn-small btn-primary" title="지적아카이브 지명(일제강점기·현재)을 골라 이름과 번호를 정함">지명으로 이름 정하기</button>
+        <span id="place-summary" class="muted small"></span>
+      </div>
       <div id="empty-left" class="empty">
         <p>같은 지역의 원도를<br>한 번에 끌어다 놓으세요.</p>
         <p class="muted small">이미지(JPG·PNG)와 PDF 모두 됩니다. 여러 쪽 PDF는 쪽마다 원도 한 장이 됩니다.</p>
@@ -466,10 +470,49 @@
     </div>
   </dialog>
 
+  <!-- 1단계: 지명으로 파일 이름 정하기 -->
+  <dialog id="naming-dialog" class="dialog dialog-naming">
+    <h2>지명으로 파일 이름 정하기</h2>
+    <p class="muted small">국가기록원 지적아카이브의 지명 체계에서 원도의 지역을 고르세요. 정한 이름으로 <b>0번(표지·배치도)부터 이름_0, 이름_1 … 이름_n</b> 번호가 매겨지고, 이 번호가 그대로 배치·정렬의 도엽 번호가 됩니다.</p>
+    <div class="nm-cols">
+      <fieldset class="nm-set">
+        <legend>① 일제강점기 지명 <span class="muted small">(이름에 쓰임)</span></legend>
+        <label class="field"><span>도</span><select id="nm-o1"></select></label>
+        <label class="field"><span>부·군</span><select id="nm-o2"></select></label>
+        <label class="field"><span>면·동</span><select id="nm-o3"></select></label>
+        <label class="field"><span>동·정·리 (원도 묶음 이름, 예: 남산정,대명정)</span><input id="nm-o4" type="text" list="nm-o4-list" autocomplete="off"><datalist id="nm-o4-list"></datalist></label>
+        <span id="nm-o4-hint" class="muted small"></span>
+        <a id="nm-archive" class="small" target="_blank" rel="noopener" hidden>지적아카이브에서 이 지역의 원도 목록 확인 ↗</a>
+      </fieldset>
+      <fieldset class="nm-set">
+        <legend>② 현재 지명 <span class="muted small">(선택 · 이름표와 작업 정보에 기록)</span></legend>
+        <label class="field"><span>시·도</span><select id="nm-n1"></select></label>
+        <label class="field"><span>시·군·구</span><select id="nm-n2"></select></label>
+        <label class="field"><span>읍·면·동</span><select id="nm-n3"></select></label>
+        <p class="muted small">지명 목록 출처: 국가기록원 지적아카이브 옛지명 검색 (일제강점기·정부수립이후 기준)</p>
+      </fieldset>
+    </div>
+    <div class="nm-name-row">
+      <label class="field"><span>③ 파일 이름 (고친 이름을 쓰려면 직접 입력)</span><input id="nm-name" type="text" autocomplete="off"></label>
+      <label class="check check-inline small"><input id="nm-with-sido" type="checkbox"> 도 이름 포함</label>
+      <button id="nm-name-reset" class="btn btn-small btn-ghost" title="지명에서 다시 만들기">지명대로</button>
+    </div>
+    <div class="nm-preview-head"><b>④ 새 이름 미리보기</b> <span id="nm-count" class="muted small"></span> <button id="nm-sort" class="btn btn-small btn-ghost" title="원래 파일 이름의 숫자 순서로 다시 정렬">파일 이름순으로 다시 정렬</button></div>
+    <table class="nm-preview"><tbody id="nm-preview"></tbody></table>
+    <p class="muted small">순서가 다르면 창을 닫고 왼쪽 목록에서 끌어 옮긴 뒤 다시 여세요. 첫 줄(0번)이 표지·배치도여야 합니다.</p>
+    <div class="btn-row end">
+      <button id="nm-cancel" class="btn btn-ghost">나중에</button>
+      <button id="nm-folder-save" class="btn" hidden title="연 폴더 안 '정리본_이름' 폴더에 새 이름으로 사본 저장">적용 + 폴더에 사본 저장</button>
+      <button id="nm-zip" class="btn" title="새 이름으로 바꾼 사본과 이름표(CSV)를 ZIP으로 받기">적용 + 사본 받기(ZIP)</button>
+      <button id="nm-apply" class="btn btn-primary">적용</button>
+    </div>
+  </dialog>
+
   <!-- 전체 사용법 -->
   <dialog id="help-dialog" class="dialog dialog-help">
     <h2>지적원도 연결 도구 사용법</h2>
     <ol class="help-steps">
+      <li><b>원도 불러오기·이름 정하기</b> — 불러오면 [지명으로 이름 정하기] 창이 열립니다. 지적아카이브 지명(일제강점기·현재)을 고르면 0번부터 이름_0, 이름_1 … 로 번호가 매겨지고, [사본 받기]로 새 이름의 사본을 받을 수 있습니다.</li>
       <li><b>원도 불러오기</b> — [폴더 열기]로 묶음 폴더(또는 상위 폴더)를 고르거나, 원도 이미지·PDF를 끌어다 놓습니다. PDF는 쪽마다 원도 한 장이 되며, 스캔 이미지의 원래 해상도로 바뀝니다. 파일 이름 순으로 정렬되어 첫 장(000)이 0번(표지·배치도)이 됩니다.</li>
       <li><b>배치도 인식</b> — 자동으로 열리는 창에서 ① 배치도의 칸 하나를 드래그 → ② 번호 순서대로 열마다 긋기 → 적용. 흑백 배치도는 멀리 떨어진 칸을 하나 더 그리면 정확해집니다.</li>
       <li><b>도곽 검수</b> (추천) — 원도마다 네 모서리를 4칸 확대 화면에서 확인하고 <kbd>Enter</kbd>로 넘깁니다. 모서리 좌표 숫자도 이때 함께 넣습니다.</li>
@@ -493,6 +536,7 @@
   <script src="js/state.js"></script>
   <script src="js/pdf.js"></script>
   <script src="js/files.js"></script>
+  <script src="js/naming.js"></script>
   <script src="js/canvas.js"></script>
   <script src="js/panel.js"></script>
   <script src="js/rectify.js"></script>

@@ -13,6 +13,7 @@
     pendingProject: null, // 이미지보다 먼저 불러온 project.json
     frameSize: null, // 기준 도곽 크기 {w, h} (월드 px). 처음 지정한 도곽으로 정해짐
     layout: null, // 확인한 배치 (0번 위 격자와 칸 번호) — layout.js
+    place: null, // 지명 { name, old: {sido, gun, myeon, ri}, now: {sido, gun, dong} } — naming.js
     log: { startedAt: null, ops: {} },
   });
 
@@ -79,6 +80,7 @@
       project: S.project,
       frameSize: S.frameSize,
       layout: S.layout,
+      place: S.place,
       order: S.sheets.map((s) => s.id),
       zOrder: S.zOrder.slice(),
       sheets: S.sheets.map((s) => ({
@@ -93,6 +95,7 @@
     S.project = d.project;
     S.frameSize = d.frameSize || null;
     S.layout = d.layout || null;
+    S.place = d.place || null;
     const map = new Map(S.sheets.map((s) => [s.id, s]));
     S.sheets = d.order.map((id) => map.get(id)).filter(Boolean);
     S.zOrder = d.zOrder.filter((id) => map.has(id));
@@ -144,6 +147,7 @@
       savedAt: new Date().toISOString(),
       frameSize: S.frameSize,
       layoutGrid: S.layout,
+      place: S.place,
       layout: layout
         ? { file: App.newName(layout), originalName: layout.originalName, size: [layout.w, layout.h] }
         : null,
@@ -182,6 +186,7 @@
     if (p.project) S.project = p.project;
     if (p.frameSize) S.frameSize = { ...p.frameSize };
     if (p.layoutGrid) S.layout = JSON.parse(JSON.stringify(p.layoutGrid));
+    if (p.place) S.place = JSON.parse(JSON.stringify(p.place));
     const pool = S.sheets.slice();
     const take = (entry) => {
       if (!entry) return null;
