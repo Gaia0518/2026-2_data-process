@@ -62,6 +62,7 @@
           <label class="inline">열 <input id="arrange-cols" type="number" min="1" max="30" value="" placeholder="자동"></label>
           <button id="btn-layout-detect" class="btn btn-small" title="0번 배치도에서 도엽 배치를 인식하고 확인·수정">배치도 인식</button>
           <button id="btn-match" class="btn btn-small" title="도엽 번호마다 어느 원도가 들어가는지 확인·수정">원도 대응표</button>
+          <button id="btn-coords-arrange" class="btn btn-small" title="도곽 모서리 숫자(좌표)대로 배열">좌표로 배열</button>
           <button id="btn-arrange" class="btn btn-small" title="확인한 배치대로 사각 틀을 놓고 원도를 배열 (배치가 없으면 파일 순서대로)">자동 배열</button>
           <button id="btn-frame-all" class="btn btn-small" title="도곽(빨간·검은 테두리)을 자동으로 찾아 자르기·기울기·배율을 맞춤">도곽 자동 지정</button>
           <button id="btn-frame-review" class="btn btn-small btn-ghost" title="확인이 필요한 도곽부터 차례로 열어 모서리를 고침">도곽 수정</button>
@@ -132,6 +133,18 @@
             <button id="btn-frame-remove" class="btn btn-small btn-ghost">도곽 지우기</button>
           </div>
           <span id="frame-ref" class="muted small"></span>
+        </div>
+
+        <h3>도곽 좌표 (모서리 숫자)</h3>
+        <div id="coord-box" class="frame-box">
+          <span class="muted small">도곽 모서리에 적힌 숫자를 넣으면 좌표대로 배열합니다. 한 장에 넷을 다 넣으면, 다른 원도는 왼쪽·위만 넣어도 됩니다.</span>
+          <div class="grid2">
+            <label class="field"><span>왼쪽 변 (예: 750)</span><input id="c-left" type="text" inputmode="decimal"></label>
+            <label class="field"><span>오른쪽 변 (예: 875)</span><input id="c-right" type="text" inputmode="decimal"></label>
+            <label class="field"><span>위 변 (예: 700)</span><input id="c-top" type="text" inputmode="decimal"></label>
+            <label class="field"><span>아래 변 (예: 600)</span><input id="c-bottom" type="text" inputmode="decimal"></label>
+          </div>
+          <span id="coord-state" class="muted small"></span>
         </div>
 
         <h3>위치·회전·배율</h3>
@@ -230,7 +243,7 @@
     <div class="frame-body"><canvas id="frame-canvas"></canvas></div>
     <p id="frame-info" class="frame-info"></p>
     <div class="frame-foot">
-      <label class="check check-inline"><input id="frame-snap" type="checkbox" checked> 빨간 선에 맞추기</label>
+      <label class="check check-inline" title="컬러: 빨간 도곽선에, 흑백: L자 모서리에 맞춤"><input id="frame-snap" type="checkbox" checked> 도곽선에 맞추기</label>
       <label class="check check-inline"><input id="frame-autozoom" type="checkbox" checked> 다음 모서리 확대</label>
       <label class="check check-inline" title="네 모서리를 반듯한 직사각형으로 펴서 네 변을 모두 수직·수평으로 맞춤"><input id="frame-rectify" type="checkbox" checked> 수직·수평 펴기</label>
       <label class="check check-inline"><input id="frame-preview" type="checkbox"> 펴진 모습 보기</label>
@@ -374,6 +387,7 @@
   <script src="js/autoframe.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/match.js"></script>
+  <script src="js/coords.js"></script>
   <script src="js/export.js"></script>
   <script src="js/main.js"></script>
 </body>

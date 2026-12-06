@@ -13,7 +13,8 @@
   'use strict';
   const S = App.state;
 
-  const MAX_DIM = 1000; // 계산용 축소 크기
+  // 계산용 축소 크기 (2000px로 올려도 흑백 원본은 나아지지 않았고 기존 샘플이 흔들려 1000px 유지)
+  const MAX_DIM = (App.frameParams && App.frameParams.maxd) || 1000;
   const MARGIN = 0.07; // 도곽은 종이 가장자리에서 이만큼 안쪽에 있음
   const yieldUI = () => new Promise((r) => setTimeout(r));
 
@@ -158,11 +159,36 @@
   App._labelAt = labelAt; // 시험용
   App._prepare = (s) => prepare(s); // 시험용
 
+  /* ---------- L자 모서리 ----------
+   * 도곽 모서리는 두 방향(도곽 안쪽)으로만 선이 뻗는 L자, 종이 모눈 교차점은 네 방향으로 뻗는 +자.
+   * 원본 흑백 원도는 인쇄된 모눈선이 도곽선보다 진해서 '진한 선'만으로는 도곽을 못 찾음 → 모양으로 구별.
+   * 점수 = min(안쪽 두 팔의 잉크) − max(바깥 두 팔의 잉크)   (동운정 원본: 실제 모서리 0.3~0.9, 모눈 교차점 중앙값 −0.9)
+   */
+  const CORNER_W = App.frameParams && App.frameParams.cw != null ? App.frameParams.cw : 1;
+  function cornerL(hc, vc, x, y, dx, dy, L, gap) {
+    const hIn = dx > 0 ? hc(y, x + gap, x + gap + L) : hc(y, x - gap - L, x - gap);
+    const vIn = dy > 0 ? vc(x, y + gap, y + gap + L) : vc(x, y - gap - L, y - gap);
+    const hOut = dx > 0 ? hc(y, x - gap - L, x - gap) : hc(y, x + gap, x + gap + L);
+    const vOut = dy > 0 ? vc(x, y - gap - L, y - gap) : vc(x, y + gap, y + gap + L);
+    return Math.min(hIn, vIn) - Math.max(hOut, vOut);
+  }
+  function rectL(hc, vc, l, t, r, b, w, h) {
+    const L = Math.round(Math.max(w, h) * 0.03), gap = 3;
+    return (cornerL(hc, vc, l, t, 1, 1, L, gap) + cornerL(hc, vc, r, t, -1, 1, L, gap)
+      + cornerL(hc, vc, r, b, -1, -1, L, gap) + cornerL(hc, vc, l, b, 1, -1, L, gap)) / 4;
+  }
+  function normPrefix(g) {
+    if (!g._np) { normInk(g); g._np = prefix({ ...g, ink: g.inkN }, false); }
+    return g._np;
+  }
+
   // 1단계: 후보 사각형
-  function candidates(g, aspect = 1.25, K = 20) {
+  function candidates(g, aspect = 1.25, K = (App.frameParams && App.frameParams.K) || 20) {
     const { w, h, ink } = g;
     const sorted = Float32Array.from(ink).sort();
-    const thr = g.color ? 8 : sorted[Math.floor(sorted.length * 0.85)];
+    // 흑백: 원본은 대부분 흰 바탕이라 '상위 15%' 기준값이 0이 됨 → 잉크가 조금만 있어도 선으로 세던 문제. 고정 기준값과 함께 씀
+    const BWT = (App.frameParams && App.frameParams.bwt) || 50;
+    const thr = g.color ? 8 : Math.max(BWT, sorted[Math.floor(sorted.length * 0.85)]);
     const { hc, vc } = prefix(g, true, thr);
     const rows = new Float32Array(h), cols = new Float32Array(w);
     for (let y = 0; y < h; y++) rows[y] = hc(y, w * 0.2, w * 0.8);
@@ -181,9 +207,11 @@
     }
     // 선 점수 상위 후보에 모서리 숫자 점수를 더함
     out.sort((a, b) => b.score - a.score);
+    const np = normPrefix(g);
     for (const c of out.slice(0, 400)) {
       c.label = labelAt(g, 'L', c.l, c.t, c.b) + labelAt(g, 'R', c.r, c.t, c.b) + labelAt(g, 'T', c.t, c.l, c.r) + labelAt(g, 'B', c.b, c.l, c.r);
-      c.score += LABEL_W * 0.25 * c.label;
+      c.corner = rectL(np.hc, np.vc, c.l, c.t, c.r, c.b, w, h);
+      c.score += LABEL_W * 0.25 * c.label + CORNER_W * c.corner;
     }
     out.sort((a, b) => b.score - a.score);
     return out.slice(0, 300);
@@ -217,6 +245,7 @@
     const ext = Math.max(10, Math.round(Math.min(w, h) * 0.05));
     const win = 0.2, pen = 0.7;
     let sv = 0, sh = 0;
+    const CL = Math.round(Math.max(w, h) * 0.03);
     const lab = (side, a, b, n) => { const arr = new Float32Array(n); for (let i = 0; i < n; i++) arr[i] = labelAt(g, side, i, a, b); return arr; };
     for (let it = 0; it < 3; it++) {
       let best = null;
@@ -225,7 +254,8 @@
         for (let ll = Math.max(w * MARGIN, l - w * win); ll < Math.min(w * (1 - MARGIN) - fw, l + w * win); ll += 1) {
           const rr = ll + fw;
           const sc = vc(ll, t, b) + vc(rr, t, b) - pen * (vc(ll, t - ext, t - 2) + vc(ll, b + 2, b + ext) + vc(rr, t - ext, t - 2) + vc(rr, b + 2, b + ext)) / 2
-            + LABEL_W * (labL[Math.round(ll)] + labR[Math.round(rr)] || 0);
+            + LABEL_W * (labL[Math.round(ll)] + labR[Math.round(rr)] || 0)
+            + CORNER_W * 0.5 * (cornerL(hc, vc, ll, t, 1, 1, CL, 3) + cornerL(hc, vc, ll, b, 1, -1, CL, 3) + cornerL(hc, vc, rr, t, -1, 1, CL, 3) + cornerL(hc, vc, rr, b, -1, -1, CL, 3));
           if (!best || sc > best.sc) best = { sc, a: ll, b: rr };
         }
       }
@@ -237,7 +267,8 @@
         for (let tt = Math.max(h * MARGIN, t - h * win); tt < Math.min(h * (1 - MARGIN) - fh, t + h * win); tt += 1) {
           const bb = tt + fh;
           const sc = hc(tt, l, r) + hc(bb, l, r) - pen * (hc(tt, l - ext, l - 2) + hc(tt, r + 2, r + ext) + hc(bb, l - ext, l - 2) + hc(bb, r + 2, r + ext)) / 2
-            + LABEL_W * (labT[Math.round(tt)] + labB[Math.round(bb)] || 0);
+            + LABEL_W * (labT[Math.round(tt)] + labB[Math.round(bb)] || 0)
+            + CORNER_W * 0.5 * (cornerL(hc, vc, l, tt, 1, 1, CL, 3) + cornerL(hc, vc, r, tt, -1, 1, CL, 3) + cornerL(hc, vc, l, bb, 1, -1, CL, 3) + cornerL(hc, vc, r, bb, -1, -1, CL, 3));
           if (!best || sc > best.sc) best = { sc, a: tt, b: bb };
         }
       }
@@ -295,6 +326,7 @@
       // 컬러 원도: 모서리를 빨간 선에 정밀하게 맞춤 (기울기까지)
       let snapped = 0;
       if (g.color && App.snapCorner) {
+        try { s._full = await createImageBitmap(s.file); } catch (e) { s._full = null; }
         const out = [];
         for (let c = 0; c < 4; c++) {
           const q = await App.snapCorner(s, corners[c][0], corners[c][1], c);
@@ -303,12 +335,15 @@
           out.push(Math.hypot(q.x - corners[c][0], q.y - corners[c][1]) < Math.max(s.w, s.h) * 0.01 ? [q.x, q.y] : corners[c]);
         }
         corners = out;
+        if (s._full && s._full.close) s._full.close();
+        s._full = null;
       }
       results.push({ sheet: s, corners, score: f.score, snapped, color: g.color });
     }
     // 확인 필요: 점수가 다른 원도보다 크게 낮거나, 이미지 대비 도곽 크기가 다른 원도들과 2.5% 넘게 다를 때
     const med = median(results.map((r) => r.score));
-    const rel = results.map((r) => { const m = App.frameMetrics(r.corners); return [m.w / r.sheet.w, m.h / r.sheet.h]; });
+    // 도곽의 실제 크기(px)로 비교 — 원본은 장마다 스캔 크기(여백)가 달라 '이미지 대비 비율'로는 오경보가 남
+    const rel = results.map((r) => { const m = App.frameMetrics(r.corners); return [m.w, m.h]; });
     const mfx = median(rel.map((v) => v[0])), mfy = median(rel.map((v) => v[1]));
     results.forEach((r, i) => {
       const off = Math.max(Math.abs(rel[i][0] - mfx) / mfx, Math.abs(rel[i][1] - mfy) / mfy);

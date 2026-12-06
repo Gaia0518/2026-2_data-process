@@ -94,12 +94,16 @@
     sw = Math.round(Math.min(sw, s.w - sx));
     sh = Math.round(Math.min(sh, s.h - sy));
     if (sw < 3 || sh < 3) return null;
-    const bmp = await createImageBitmap(s.file, sx, sy, sw, sh);
+    // 자동 지정 중에는 원본을 장마다 한 번만 해독해 둔 것(s._full)을 씀 (6000px JPEG를 모서리마다 해독하면 매우 느림)
     const c = document.createElement('canvas');
     c.width = sw; c.height = sh;
     const ctx = c.getContext('2d', { willReadFrequently: true });
-    ctx.drawImage(bmp, 0, 0);
-    bmp.close && bmp.close();
+    if (s._full) ctx.drawImage(s._full, sx, sy, sw, sh, 0, 0, sw, sh);
+    else {
+      const bmp = await createImageBitmap(s.file, sx, sy, sw, sh);
+      ctx.drawImage(bmp, 0, 0);
+      bmp.close && bmp.close();
+    }
     const d = ctx.getImageData(0, 0, sw, sh).data;
     const red = new Float32Array(sw * sh);
     for (let i = 0; i < sw * sh; i++) red[i] = d[i * 4] - d[i * 4 + 1];
@@ -122,7 +126,69 @@
   }
 
   // corner: 0 왼위, 1 오위, 2 오아, 3 왼아
+  /* 흑백 원도: 클릭한 점 주변에서 'L자 모서리'를 찾음
+   * 도곽 모서리는 도곽 안쪽 두 방향으로만 선이 뻗고, 종이 모눈 교차점은 네 방향으로 뻗음.
+   * 점수 = min(안쪽 두 팔의 잉크) − max(바깥 두 팔의 잉크). 흑백 원본은 모눈선이 도곽선보다 진해서 선 진하기로는 구별 안 됨
+   */
+  async function snapCornerBW(s, x, y, corner) {
+    const big = Math.max(s.w, s.h);
+    const r = Math.round((App.frameParams && App.frameParams.snapR) || Math.max(20, big * 0.02)); // 찾는 범위(±px)
+    const L = Math.round(Math.max(20, big * 0.03)), gap = Math.max(3, Math.round(big * 0.001));
+    const pad = r + L + gap + 2;
+    const sx = Math.round(App.clamp(x - pad, 0, s.w - 1)), sy = Math.round(App.clamp(y - pad, 0, s.h - 1));
+    const sw = Math.round(Math.min(2 * pad + 1, s.w - sx)), sh = Math.round(Math.min(2 * pad + 1, s.h - sy));
+    const c = document.createElement('canvas');
+    c.width = sw; c.height = sh;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    if (s._full) ctx.drawImage(s._full, sx, sy, sw, sh, 0, 0, sw, sh);
+    else { const bmp = await createImageBitmap(s.file, sx, sy, sw, sh); ctx.drawImage(bmp, 0, 0); bmp.close && bmp.close(); }
+    const d = ctx.getImageData(0, 0, sw, sh).data;
+    const ink = new Float32Array(sw * sh);
+    for (let i = 0; i < sw * sh; i++) ink[i] = Math.max(0, 200 - (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 3);
+    const p99 = Float32Array.from(ink).sort()[Math.floor(ink.length * 0.99)] + 1e-3;
+    // 누적합 (선이 1px 어긋나도 잡히도록 이웃 1px 중 최댓값)
+    const at = (xx, yy) => (xx < 0 || yy < 0 || xx >= sw || yy >= sh ? 0 : Math.min(1.5, ink[yy * sw + xx] / p99));
+    const Pr = new Float32Array(sh * (sw + 1)), Pc = new Float32Array((sh + 1) * sw);
+    for (let yy = 0; yy < sh; yy++) { let acc = 0; for (let xx = 0; xx < sw; xx++) { acc += Math.max(at(xx, yy - 1), at(xx, yy), at(xx, yy + 1)); Pr[yy * (sw + 1) + xx + 1] = acc; } }
+    for (let xx = 0; xx < sw; xx++) { let acc = 0; for (let yy = 0; yy < sh; yy++) { acc += Math.max(at(xx - 1, yy), at(xx, yy), at(xx + 1, yy)); Pc[(yy + 1) * sw + xx] = acc; } }
+    const hc = (yy, a, b) => { a = Math.max(0, a); b = Math.min(sw, b); return b > a ? (Pr[yy * (sw + 1) + b] - Pr[yy * (sw + 1) + a]) / (b - a) : 0; };
+    const vc = (xx, a, b) => { a = Math.max(0, a); b = Math.min(sh, b); return b > a ? (Pc[b * sw + xx] - Pc[a * sw + xx]) / (b - a) : 0; };
+    const dx = corner === 0 || corner === 3 ? 1 : -1, dy = corner === 0 || corner === 1 ? 1 : -1;
+    const cx = Math.round(x - sx), cy = Math.round(y - sy);
+    let best = null;
+    for (let yy = cy - r; yy <= cy + r; yy++) {
+      if (yy < 0 || yy >= sh) continue;
+      for (let xx = cx - r; xx <= cx + r; xx++) {
+        if (xx < 0 || xx >= sw) continue;
+        const hIn = dx > 0 ? hc(yy, xx + gap, xx + gap + L) : hc(yy, xx - gap - L, xx - gap);
+        const vIn = dy > 0 ? vc(xx, yy + gap, yy + gap + L) : vc(xx, yy - gap - L, yy - gap);
+        const hOut = dx > 0 ? hc(yy, xx - gap - L, xx - gap) : hc(yy, xx + gap, xx + gap + L);
+        const vOut = dy > 0 ? vc(xx, yy - gap - L, yy - gap) : vc(xx, yy + gap, yy + gap + L);
+        // 클릭한 자리에서 멀수록 조금 깎음 (비슷하면 가까운 쪽)
+        const sc = Math.min(hIn, vIn) - Math.max(hOut, vOut) - 0.02 * Math.hypot(xx - cx, yy - cy) / r;
+        if (!best || sc > best.sc) best = { sc, x: xx, y: yy };
+      }
+    }
+    if (!best || best.sc < 0.12) return { x, y, snapped: false, strength: best && best.sc };
+    return { x: sx + best.x, y: sy + best.y, snapped: true, strength: best.sc };
+  }
+  App._snapCornerBW = snapCornerBW; // 시험용
+  // 흑백 원도인지: 미리보기의 R-G 차이가 거의 없음
+  App.isGrayscale = (s) => {
+    const c = document.createElement('canvas');
+    const k = Math.min(1, 200 / Math.max(s.preview.width, s.preview.height));
+    c.width = Math.max(1, Math.round(s.preview.width * k)); c.height = Math.max(1, Math.round(s.preview.height * k));
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(s.preview, 0, 0, c.width, c.height);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += Math.abs(d[i] - d[i + 1]);
+    return sum / (d.length / 4) < 4;
+  };
+
   App.snapCorner = async (s, x, y, corner) => {
+    if (s.isBW === undefined) s.isBW = App.isGrayscale ? App.isGrayscale(s) : false;
+    if (s.isBW) { try { return await snapCornerBW(s, x, y, corner); } catch (e) { return { x, y, snapped: false }; } }
     const big = Math.max(s.w, s.h);
     const r = Math.round(Math.max(30, big * 0.015)); // 찾는 범위(±px)
     const skip = Math.round(Math.max(40, big * 0.025)); // 모서리 숫자를 피하는 거리
@@ -278,7 +344,7 @@
       const sc = ref ? (ref.w / m.w + ref.h / m.h) / 2 : 1;
       const skew = Math.max(...m.angles) - Math.min(...m.angles);
       const loose = snapInfo.filter((v) => !v).length;
-      info.innerHTML = (loose && $('frame-snap').checked ? `<b class="warn">주황 표시 ${loose}곳은 빨간 선을 찾지 못해 클릭한 자리 그대로입니다. 확대해서 확인하세요.</b> ` : '') + `도곽 ${Math.round(m.w).toLocaleString()} × ${Math.round(m.h).toLocaleString()}px · 기울기 ${App.round(m.angle, 2)}° · 배율 ${App.round(sc * 100, 2)}%`
+      info.innerHTML = (loose && $('frame-snap').checked ? `<b class="warn">주황 표시 ${loose}곳은 도곽선을 찾지 못해 클릭한 자리 그대로입니다. 확대해서 확인하세요.</b> ` : '') + `도곽 ${Math.round(m.w).toLocaleString()} × ${Math.round(m.h).toLocaleString()}px · 기울기 ${App.round(m.angle, 2)}° · 배율 ${App.round(sc * 100, 2)}%`
         + (skew > 0.6 ? ' · <b class="warn">네 변의 기울기 차이가 큽니다. 모서리를 확인하세요.</b>' : '');
       $('frame-apply').disabled = false;
       $('frame-apply-next').disabled = false;

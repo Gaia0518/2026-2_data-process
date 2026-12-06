@@ -82,7 +82,7 @@
       order: S.sheets.map((s) => s.id),
       zOrder: S.zOrder.slice(),
       sheets: S.sheets.map((s) => ({
-        id: s.id, sheetNo: s.sheetNo, grid: s.grid, frame: s.frame,
+        id: s.id, sheetNo: s.sheetNo, grid: s.grid, frame: s.frame, coords: s.coords,
         transform: s.transform, crop: s.crop, display: s.display,
       })),
     });
@@ -102,6 +102,7 @@
       s.sheetNo = v.sheetNo;
       s.grid = v.grid || null;
       s.frame = v.frame || null;
+      s.coords = v.coords || null;
       s.transform = v.transform;
       s.crop = v.crop;
       s.display = v.display;
@@ -161,6 +162,7 @@
           scale: App.round(s.transform.scale, 5),
         },
         crop: { ...s.crop },
+        coords: s.coords || null,
         frame: s.frame ? { corners: s.frame.corners.map(([x, y]) => [App.round(x, 1), App.round(y, 1)]), clip: s.frame.clip, rectify: !!s.frame.rectify, auto: s.frame.auto || null } : null,
         display: { ...s.display },
         paper: s.paper,
@@ -213,6 +215,7 @@
         s.frame = e.frame ? { corners: e.frame.corners.map((c) => c.slice()), clip: e.frame.clip !== false, rectify: !!e.frame.rectify, auto: e.frame.auto || null } : null;
       }
       s.display = { opacity: 1, blend: 'darken', visible: true, whiten: false, ...e.display };
+      s.coords = e.coords || null;
       ordered.push(s);
     }
     // 프로젝트에 없던 파일은 뒤에 붙임

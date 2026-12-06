@@ -65,6 +65,7 @@
     App.initFrame();
     App.initLayout();
     App.initMatch();
+    App.initCoords();
 
     App.on('change', () => { renderAll(); App.autosave(); });
     App.on('select', () => { App.renderList(); App.renderPanel(); App.requestDraw(); });
@@ -115,7 +116,9 @@
       if (!App.mapSheets().length) return;
       App.checkpoint();
       // 확인한 배치(배치도 인식)가 있으면 그대로, 없으면 파일 순서대로
-      if (!App.arrangeByLayout()) App.autoArrange(null);
+      // 모든 원도에 도곽 좌표가 있으면 좌표대로, 아니면 배치도대로, 그것도 없으면 파일 순서대로
+      const allCoords = App.mapSheets().length && App.mapSheets().every(App.hasCoords);
+      if (!(allCoords && App.arrangeByCoords()) && !App.arrangeByLayout()) App.autoArrange(null);
       App.logOp('arrange');
       App.fitView();
       App.emit('change');
