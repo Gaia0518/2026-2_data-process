@@ -63,7 +63,7 @@
   const CREDIT = 'LAHC, Seoul National University';
   App.CREDIT = CREDIT;
   // 띠 높이: 이미지 전체 크기(대각선) 기준 — 세로로 긴 연결 이미지에서도 충분히 보이게
-  App.creditStripHeight = (W, H) => Math.round(Math.max(24, Math.hypot(W, H || W) * 0.011));
+  App.creditStripHeight = (W, H) => Math.round(Math.max(48, Math.hypot(W, H || W) * 0.022));
   App.drawCredit = (ctx, W, H, stripH) => {
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);

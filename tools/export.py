@@ -155,7 +155,7 @@ CREDIT = "LAHC, Seoul National University"
 def add_credit(img: Image.Image) -> Image.Image:
     """편집기와 같이 이미지 아래에 얇은 띠를 덧붙여 크레디트를 넣음 (지도는 가리지 않음)"""
     W, H = img.size
-    sh = round(max(24, math.hypot(W, H) * 0.011))  # 이미지 전체 크기(대각선) 기준
+    sh = round(max(48, math.hypot(W, H) * 0.022))  # 이미지 전체 크기(대각선) 기준
     out = Image.new("RGB", (W, H + sh), (255, 255, 255))
     out.paste(img, (0, 0))
     d = ImageDraw.Draw(out)
