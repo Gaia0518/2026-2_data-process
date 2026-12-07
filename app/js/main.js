@@ -47,7 +47,7 @@
     const plan = App.exportPlan(k);
     const info = $('export-info');
     if (!plan) { info.textContent = '내보낼 원도가 없습니다.'; return; }
-    info.textContent = `${plan.W.toLocaleString()} × ${plan.H.toLocaleString()} px` + (plan.ok ? '' : ' · 브라우저 한계 초과');
+    info.textContent = `${plan.W.toLocaleString()} × ${(plan.H + plan.stripH).toLocaleString()} px` + (plan.ok ? '' : ' · 브라우저 한계 초과');
     info.classList.toggle('is-warn', !plan.ok);
     $('export-go').disabled = !plan.ok;
   }
@@ -67,7 +67,6 @@
     App.initMatch();
     App.initCoords();
     App.initFolder();
-    App.initWatermark();
     App.initReview();
     App.initAlign();
     App.initNaming();
@@ -173,7 +172,6 @@
       if (!App.mapSheets().length) return App.toast('먼저 원도를 불러오세요.');
       updateExportInfo();
       dlg.showModal();
-      App.openWatermarkForm();
     });
     $('export-scale').addEventListener('change', updateExportInfo);
     $('export-go').addEventListener('click', async (e) => {

@@ -235,22 +235,7 @@
         </select>
       </label>
       <p id="export-info" class="muted"></p>
-      <fieldset class="wm-set">
-        <legend><label class="check check-inline"><input id="wm-on" type="checkbox" checked> 크레디트 넣기</label></legend>
-        <label class="field"><span>첫 줄 (작업자)</span><input id="wm-line1" type="text" autocomplete="off"></label>
-        <label class="field"><span>둘째 줄 (원자료 출처, 비우면 한 줄만)</span><input id="wm-line2" type="text" autocomplete="off"></label>
-        <div class="grid2">
-          <label class="field"><span>위치</span>
-            <select id="wm-pos">
-              <option value="br">오른쪽 아래</option><option value="bl">왼쪽 아래</option>
-              <option value="tr">오른쪽 위</option><option value="tl">왼쪽 위</option>
-            </select>
-          </label>
-          <div class="field"><span>&nbsp;</span><button type="button" id="wm-default" class="btn btn-small btn-ghost">기본 문구로</button></div>
-        </div>
-        <canvas id="wm-preview" class="wm-preview" height="70"></canvas>
-      </fieldset>
-      <p class="hint">숨긴 도면은 제외됩니다. 원본 해상도가 브라우저 한계를 넘으면 <code>tools/export.py</code>로 project.json을 출력하세요.</p>
+      <p class="hint">이미지 아래쪽에 크레디트(LAHC, Seoul National University)가 작게 들어갑니다. 숨긴 도면은 제외됩니다. 원본 해상도가 브라우저 한계를 넘으면 <code>tools/export.py</code>로 project.json을 출력하세요.</p>
       <div class="btn-row end">
         <button id="export-cancel" class="btn btn-ghost" value="cancel">취소</button>
         <button id="export-go" class="btn btn-primary">PNG 저장</button>
