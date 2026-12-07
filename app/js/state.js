@@ -173,7 +173,7 @@
         },
         crop: { ...s.crop },
         coords: s.coords || null,
-        frame: s.frame ? { corners: s.frame.corners.map(([x, y]) => [App.round(x, 1), App.round(y, 1)]), clip: s.frame.clip, rectify: !!s.frame.rectify, auto: s.frame.auto || null } : null,
+        frame: s.frame ? { corners: s.frame.corners.map(([x, y]) => [App.round(x, 1), App.round(y, 1)]), clip: s.frame.clip, rectify: !!s.frame.rectify, reviewed: !!s.frame.reviewed, auto: s.frame.auto || null } : null,
         display: { ...s.display },
         paper: s.paper,
       })),
@@ -223,7 +223,7 @@
       } else {
         s.transform = { ...e.transform };
         s.crop = { ...e.crop };
-        s.frame = e.frame ? { corners: e.frame.corners.map((c) => c.slice()), clip: e.frame.clip !== false, rectify: !!e.frame.rectify, auto: e.frame.auto || null } : null;
+        s.frame = e.frame ? { corners: e.frame.corners.map((c) => c.slice()), clip: e.frame.clip !== false, rectify: !!e.frame.rectify, reviewed: !!e.frame.reviewed, auto: e.frame.auto || null } : null;
       }
       s.display = { opacity: 1, blend: 'darken', visible: true, whiten: false, ...e.display };
       s.coords = e.coords || null;
