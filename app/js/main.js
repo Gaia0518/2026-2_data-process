@@ -67,6 +67,7 @@
     App.initMatch();
     App.initCoords();
     App.initFolder();
+    App.initWatermark();
     App.initReview();
     App.initAlign();
     App.initNaming();
@@ -172,6 +173,7 @@
       if (!App.mapSheets().length) return App.toast('먼저 원도를 불러오세요.');
       updateExportInfo();
       dlg.showModal();
+      App.openWatermarkForm();
     });
     $('export-scale').addEventListener('change', updateExportInfo);
     $('export-go').addEventListener('click', async (e) => {

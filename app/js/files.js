@@ -141,7 +141,10 @@
               try { await App.runAutoFrame({ quiet: true }); } catch (e) { console.error(e); }
             }
             const placed = S.layout || App.mapSheets().every((x) => App.hasCoords && App.hasCoords(x));
-            const next = () => { if (!placed) App.openLayoutDialog(); else App.status('저장된 작업을 이어서 열었습니다.'); };
+            const next = () => {
+              if (S.resumed) return App.status(placed ? '저장된 작업을 이어서 열었습니다.' : '저장된 작업을 이어서 열었습니다. 배치가 아직 없으면 [배치도 인식]을 누르세요.');
+              if (!placed) App.openLayoutDialog(); else App.status('저장된 작업을 이어서 열었습니다.');
+            };
             // 1단계: 이름(지명)을 아직 정하지 않았으면 이름 정하기 → 이어서 배치도 인식
             if (!S.place && !S.resumed && App.openNaming) App.openNaming({ after: next });
             else next();

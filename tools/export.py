@@ -129,6 +129,51 @@ def render_sheet(img: Image.Image, s: dict, k: float, f: float) -> Image.Image:
     return piece
 
 
+FONT_CANDIDATES = [
+    "C:/Windows/Fonts/malgun.ttf", "/System/Library/Fonts/AppleSDGothicNeo.ttc",
+    "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc", "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+]
+
+
+def load_font(size: int):
+    from PIL import ImageFont
+    for p in FONT_CANDIDATES:
+        try:
+            return ImageFont.truetype(p, size)
+        except OSError:
+            continue
+    try:
+        return ImageFont.load_default(size)
+    except TypeError:
+        return ImageFont.load_default()
+
+
+def draw_watermark(img: Image.Image, wm: dict) -> Image.Image:
+    """편집기와 같은 크레디트 라벨 (반투명 흰 바탕, 이미지 크기에 비례)"""
+    lines = [t.strip() for t in (wm.get("line1"), wm.get("line2")) if t and t.strip()]
+    if not wm.get("on", True) or not lines:
+        return img
+    W, H = img.size
+    base = max(11, min(W, H * 1.4) * 0.0105)
+    fonts = [load_font(round(base)), load_font(round(base * 0.82))]
+    sizes = [base, base * 0.82]
+    pad, gap, m = base * 0.8, base * 0.35, base * 1.6
+    over = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(over)
+    w = max(d.textlength(t, font=fonts[i]) for i, t in enumerate(lines)) + pad * 2
+    h = pad * 2 + sum(sizes[: len(lines)]) + gap * (len(lines) - 1)
+    pos = wm.get("pos", "br")
+    x = m if pos[1] == "l" else W - m - w
+    y = m if pos[0] == "t" else H - m - h
+    d.rounded_rectangle((x, y, x + w, y + h), radius=base * 0.4, fill=(255, 255, 255, 209), outline=(60, 60, 60, 115), width=max(1, round(base * 0.07)))
+    yy = y + pad
+    for i, t in enumerate(lines):
+        d.text((x + pad, yy), t, font=fonts[i], fill=(25, 25, 25, 242) if i == 0 else (80, 80, 80, 242))
+        yy += sizes[i] + gap
+    return Image.alpha_composite(img.convert("RGBA"), over).convert("RGB")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("project", type=Path, help="project.json 경로")
@@ -136,6 +181,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--scale", type=float, default=1.0, help="원본 대비 출력 배율 (기본 1.0)")
     ap.add_argument("--out", type=Path, help="출력 파일 (기본: <프로젝트>_연결_<배율>.png)")
     ap.add_argument("--include-hidden", action="store_true", help="숨긴 도면도 포함")
+    ap.add_argument("--no-watermark", action="store_true", help="크레디트(워터마크)를 넣지 않음")
     args = ap.parse_args(argv)
 
     project = json.loads(args.project.read_text(encoding="utf-8"))
@@ -195,7 +241,10 @@ def main(argv: list[str] | None = None) -> int:
 
     name = project.get("project") or "원도"
     out = args.out or args.project.parent / f"{name}_연결_{round(k * 100)}.png"
-    Image.fromarray(canvas).save(out)
+    result = Image.fromarray(canvas)
+    if project.get("watermark") and not args.no_watermark:
+        result = draw_watermark(result, project["watermark"])
+    result.save(out)
     print(f"저장: {out}")
     return 0
 
