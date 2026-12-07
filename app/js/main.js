@@ -144,6 +144,18 @@
       App.logOp('display');
       App.emit('change');
     });
+    const padEl = $('frame-pad');
+    App.on('change', () => { if (document.activeElement !== padEl) padEl.value = S.framePad; });
+    padEl.value = S.framePad;
+    padEl.addEventListener('change', () => {
+      const v = parseFloat(padEl.value);
+      if (!(v >= 0)) { padEl.value = S.framePad; return; }
+      App.checkpoint();
+      S.framePad = Math.min(10, v);
+      App.logOp('display');
+      App.emit('change');
+      App.status(S.framePad ? `도곽 바깥 ${S.framePad}%까지 남겨 이웃 원도와 겹치게 했습니다.` : '도곽에서 딱 잘랐습니다 (겹침 없음).');
+    });
     $('btn-whiten-all').addEventListener('change', (e) => {
       App.checkpoint();
       for (const s of App.mapSheets()) s.display.whiten = e.target.checked;

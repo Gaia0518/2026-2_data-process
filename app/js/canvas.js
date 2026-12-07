@@ -113,7 +113,8 @@
     if (s.display.whiten && s.paper) c.filter = `brightness(${Math.min(3, 255 / s.paper).toFixed(3)})`;
     if (App.isRectified(s)) {
       // 펴진 이미지: 도곽 안쪽만 반듯한 직사각형으로 (화면은 미리보기를 편 것, 출력은 원본을 그 자리에서 폄)
-      const rimg = img === s.preview ? App.rectPreview(s) : App.warpQuad(img, imgScale, s.frame.corners, w, h);
+      const base = App.rectSize(s, true);
+      const rimg = img === s.preview ? App.rectPreview(s) : App.warpQuad(img, imgScale, s.frame.corners, base.w, base.h, App.framePadPx(s));
       c.drawImage(rimg, 0, 0, rimg.width, rimg.height, -w / 2, -h / 2, w, h);
       c.restore();
       return;

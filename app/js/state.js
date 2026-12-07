@@ -13,6 +13,7 @@
     pendingProject: null, // 이미지보다 먼저 불러온 project.json
     frameSize: null, // 기준 도곽 크기 {w, h} (월드 px). 처음 지정한 도곽으로 정해짐
     layout: null, // 확인한 배치 (0번 위 격자와 칸 번호) — layout.js
+    framePad: 1.5, // 겹침 여백 (도곽 가로의 %) — rectify.js
     place: null, // 지명 { name, old: {sido, gun, myeon, ri}, now: {sido, gun, dong} } — naming.js
     log: { startedAt: null, ops: {} },
   });
@@ -85,6 +86,7 @@
     return JSON.stringify({
       project: S.project,
       frameSize: S.frameSize,
+      framePad: S.framePad,
       layout: S.layout,
       place: S.place,
       order: S.sheets.map((s) => s.id),
@@ -100,6 +102,7 @@
     const d = JSON.parse(json);
     S.project = d.project;
     S.frameSize = d.frameSize || null;
+    if (d.framePad != null) S.framePad = d.framePad;
     S.layout = d.layout || null;
     S.place = d.place || null;
     const map = new Map(S.sheets.map((s) => [s.id, s]));
@@ -152,6 +155,7 @@
       project: S.project,
       savedAt: new Date().toISOString(),
       frameSize: S.frameSize,
+      framePad: S.framePad,
       layoutGrid: S.layout,
       place: S.place,
       layout: layout
@@ -192,6 +196,7 @@
     App.checkpoint();
     if (p.project) S.project = p.project;
     if (p.frameSize) S.frameSize = { ...p.frameSize };
+    if (p.framePad != null) S.framePad = p.framePad;
     if (p.layoutGrid) S.layout = JSON.parse(JSON.stringify(p.layoutGrid));
     if (p.place) S.place = JSON.parse(JSON.stringify(p.place));
     S.resumed = true; // 저장된 작업을 이어서 엶 → 이름 정하기·배치도 창을 다시 띄우지 않음

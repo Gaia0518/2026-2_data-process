@@ -50,10 +50,18 @@ def frame_size(s: dict) -> tuple[float, float]:
     return (d(c[0], c[1]) + d(c[3], c[2])) / 2, (d(c[0], c[3]) + d(c[1], c[2])) / 2
 
 
+PAD_PCT = 1.5  # 겹침 여백 (도곽 가로의 %). main()에서 project.json 값으로 바뀜
+
+
+def frame_pad(s: dict) -> int:
+    return round(frame_size(s)[0] * PAD_PCT / 100) if PAD_PCT > 0 else 0
+
+
 def crop_size(s: dict) -> tuple[float, float]:
     if s.get("frame") and s["frame"].get("rectify"):
         w, h = frame_size(s)
-        return max(1, round(w)), max(1, round(h))
+        p = frame_pad(s)
+        return max(1, round(w) + 2 * p), max(1, round(h) + 2 * p)
     w, h = s["size"]
     c = s["crop"]
     return max(1, w - c["left"] - c["right"]), max(1, h - c["top"] - c["bottom"])
@@ -77,9 +85,24 @@ def render_sheet(img: Image.Image, s: dict, k: float, f: float) -> Image.Image:
         # 도곽 펴기: 네 모서리를 (w×h) 직사각형으로 (원근 보정)
         out_w = max(1, round(w * s["transform"]["scale"] * k))
         out_h = max(1, round(h * s["transform"]["scale"] * k))
-        coeffs = homography(out_w, out_h, [(x * f, y * f) for x, y in frame["corners"]])
-        piece = img.convert("RGB").transform((out_w, out_h), Image.PERSPECTIVE, coeffs, Image.BICUBIC, fillcolor=(255, 255, 255))
-        piece.putalpha(255)
+        # 도곽 바깥 겹침 여백까지 같은 원근 보정으로 폄: 출력 (u, v) → 도곽 좌표 (u - p, v - p)
+        p = frame_pad(s)
+        fw, fh = round(frame_size(s)[0]), round(frame_size(s)[1])
+        # 축소 출력이면 원본 크기로 편 뒤 줄임 (한 번에 줄이면 가는 선이 거칠어짐)
+        final = (out_w, out_h)
+        if out_w < (fw + 2 * p) * f:
+            out_w, out_h = round((fw + 2 * p) * f), round((fh + 2 * p) * f)
+        sx, sy = out_w / (fw + 2 * p), out_h / (fh + 2 * p)
+        a, b, c0, d, e, f0, g, h0 = homography(fw, fh, [(x * f, y * f) for x, y in frame["corners"]])
+        # 출력 px → 도곽 px: U = u/sx - p, V = v/sy - p 를 대입해 계수를 다시 씀
+        A, B, C = a / sx, b / sy, c0 - a * p - b * p
+        D, E, F = d / sx, e / sy, f0 - d * p - e * p
+        G, H, K = g / sx, h0 / sy, 1 - g * p - h0 * p
+        coeffs = [A / K, B / K, C / K, D / K, E / K, F / K, G / K, H / K]
+        rgba = img.convert("RGBA")
+        piece = rgba.transform((out_w, out_h), Image.PERSPECTIVE, coeffs, Image.BICUBIC, fillcolor=(255, 255, 255, 0))
+        if (out_w, out_h) != final:
+            piece = piece.resize(final, Image.LANCZOS)
         rot = s["transform"]["rotation"]
         if abs(rot) > 1e-6:
             piece = piece.rotate(-rot, resample=Image.BICUBIC, expand=True)
@@ -116,6 +139,8 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     project = json.loads(args.project.read_text(encoding="utf-8"))
+    global PAD_PCT
+    PAD_PCT = float(project.get("framePad", 0) or 0)  # 예전 project.json(값 없음)은 겹침 없이
     folder = args.images or args.project.parent
     k = args.scale
 
