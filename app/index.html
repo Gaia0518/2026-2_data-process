@@ -76,6 +76,7 @@
           <button id="btn-coords-arrange" class="btn btn-small" title="도곽 모서리 숫자(좌표)대로 배열">좌표로 배열</button>
           <button id="btn-arrange" class="btn btn-small" title="확인한 배치대로 사각 틀을 놓고 원도를 배열 (배치가 없으면 파일 순서대로)">자동 배열</button>
           <button id="btn-frame-all" class="btn btn-small" title="도곽(빨간·검은 테두리)을 자동으로 찾아 자르기·기울기·배율을 맞춤">도곽 자동 지정</button>
+          <button id="btn-align" class="btn btn-small" title="선택한 원도를 이웃 원도에 같은 지점 2쌍 이상으로 맞춤">기준점 정렬</button>
           <button id="btn-review" class="btn btn-small btn-primary" title="원도마다 네 모서리를 4칸 확대 화면에서 확인하고 Enter로 넘김 (추천)">도곽 검수</button>
           <button id="btn-frame-review" class="btn btn-small btn-ghost" title="한 장씩 큰 화면에서 모서리를 직접 찍기">도곽 한 장씩</button>
         </div>
@@ -160,6 +161,7 @@
         </div>
 
         <h3>위치·회전·배율</h3>
+        <button id="btn-align-panel" class="btn btn-small" title="이웃 원도와 같은 지점을 2쌍 이상 찍어 위치·회전·배율을 한 번에 맞춤">기준점으로 맞추기</button>
         <div class="grid2">
           <label class="field"><span>가로 위치 (px)</span><input id="f-x" type="number" step="1"></label>
           <label class="field"><span>세로 위치 (px)</span><input id="f-y" type="number" step="1"></label>
@@ -512,6 +514,47 @@
     </div>
   </dialog>
 
+  <!-- 기준점 정렬 -->
+  <dialog id="align-dialog" class="dialog dialog-review">
+    <div class="rv-head">
+      <div class="rv-head-l">
+        <h2>기준점 정렬 <small id="al-title" class="muted"></small></h2>
+        <label class="inline small">고정할 원도 <select id="al-fixed"></select></label>
+      </div>
+      <ol class="rv-steps" aria-label="할 일">
+        <li><b>①</b> 왼쪽(고정)에서 뚜렷한 지점 클릭</li>
+        <li><b>②</b> 오른쪽(맞출 원도)에서 같은 지점 클릭</li>
+        <li><b>③</b> 2쌍 이상 (멀리 떨어진 점일수록 정확)</li>
+        <li><b>④</b> 겹쳐 보기 확인 → <kbd>Enter</kbd> 적용</li>
+      </ol>
+    </div>
+    <div class="rv-main">
+      <div id="al-grid" class="al-grid">
+        <div class="rv-pane al-pane"><canvas id="al-f"></canvas><span class="rv-tag">고정 원도 (기준)</span></div>
+        <div class="rv-pane al-pane"><canvas id="al-m"></canvas><span class="rv-tag">맞출 원도 (움직임)</span></div>
+      </div>
+      <aside class="rv-side">
+        <p id="al-hint" class="rv-info"></p>
+        <label class="check check-inline small"><input id="al-overlay" type="checkbox" checked> 왼쪽에 맞춘 결과 겹쳐 보기</label>
+        <h3>기준점 (맞추기 전 → 후 어긋남)</h3>
+        <ol id="al-pairs" class="al-pairs"></ol>
+        <p id="al-result" class="small"></p>
+        <div class="btn-row tight">
+          <button id="al-same-view" class="btn btn-small btn-ghost" title="오른쪽 칸을 왼쪽 칸과 같은 위치·배율로">오른쪽을 왼쪽과 같게 보기</button>
+          <button id="al-reset-view" class="btn btn-small btn-ghost">이음매로 돌아가기</button>
+          <button id="al-clear" class="btn btn-small btn-ghost">점 모두 지우기</button>
+        </div>
+        <p class="muted small">점은 도로 모서리, 필지선이 꺾이거나 만나는 곳, 삼각점(●)처럼 두 원도에 똑같이 보이는 곳이 좋습니다. 찍은 점은 끌어서 옮기고, 오른쪽 클릭 또는 ×로 지웁니다.</p>
+      </aside>
+    </div>
+    <div class="rv-foot">
+      <span class="rv-keys small">칸마다: 휠 확대·축소, 끌기 이동 · 점 끌기: 옮기기 · 점 오른쪽 클릭: 지우기 · <kbd>Backspace</kbd> 마지막 점 지우기 · <kbd>Enter</kbd> 적용 (적용 뒤 <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기)</span>
+      <span class="spacer"></span>
+      <button id="al-cancel" class="btn btn-ghost">취소</button>
+      <button id="al-apply" class="btn btn-primary" disabled>적용 (Enter)</button>
+    </div>
+  </dialog>
+
   <!-- 전체 사용법 -->
   <dialog id="help-dialog" class="dialog dialog-help">
     <h2>지적원도 연결 도구 사용법</h2>
@@ -521,7 +564,7 @@
       <li><b>배치도 인식</b> — 자동으로 열리는 창에서 ① 배치도의 칸 하나를 드래그 → ② 번호 순서대로 열마다 긋기 → 적용. 흑백 배치도는 멀리 떨어진 칸을 하나 더 그리면 정확해집니다.</li>
       <li><b>도곽 검수</b> (추천) — 원도마다 네 모서리를 4칸 확대 화면에서 확인하고 <kbd>Enter</kbd>로 넘깁니다. 모서리 좌표 숫자도 이때 함께 넣습니다.</li>
       <li><b>배열</b> — 좌표를 넣었으면 [좌표로 배열], 아니면 [자동 배열](배치도대로). [원도 대응표]에서 번호와 원도의 짝을 확인할 수 있습니다.</li>
-      <li><b>경계 맞추기</b> — 연결 화면에서 원도를 끌거나 방향키로 미세 조정합니다. 겹치기는 [어둡게]가 기본입니다.</li>
+      <li><b>경계 맞추기</b> — 원도를 고르고 [기준점 정렬]: 이웃 원도와 같은 지점을 2쌍 이상 찍으면 위치·회전·배율이 한 번에 맞춰집니다. 끌기·방향키로 미세 조정도 됩니다. 겹치기는 [어둡게]가 기본입니다.</li>
       <li><b>저장·내보내기</b> — [작업 저장](project.json)과 [연결 이미지 내보내기](PNG). 크롬·엣지에서 폴더로 연 작업은 그 폴더에 바로 저장됩니다.</li>
     </ol>
     <h3>자주 쓰는 단축키</h3>
@@ -551,6 +594,7 @@
   <script src="js/coords.js"></script>
   <script src="js/folder.js"></script>
   <script src="js/review.js"></script>
+  <script src="js/align.js"></script>
   <script src="js/export.js"></script>
   <script src="js/main.js"></script>
 </body>

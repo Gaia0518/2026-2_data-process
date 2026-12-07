@@ -173,6 +173,7 @@
         },
         crop: { ...s.crop },
         coords: s.coords || null,
+        align: s.align || null,
         frame: s.frame ? { corners: s.frame.corners.map(([x, y]) => [App.round(x, 1), App.round(y, 1)]), clip: s.frame.clip, rectify: !!s.frame.rectify, reviewed: !!s.frame.reviewed, auto: s.frame.auto || null } : null,
         display: { ...s.display },
         paper: s.paper,
@@ -227,6 +228,7 @@
       }
       s.display = { opacity: 1, blend: 'darken', visible: true, whiten: false, ...e.display };
       s.coords = e.coords || null;
+      s.align = e.align || null;
       ordered.push(s);
     }
     // 프로젝트에 없던 파일은 뒤에 붙임
