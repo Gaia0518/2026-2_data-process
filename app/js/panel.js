@@ -117,6 +117,7 @@
     document.getElementById('btn-back').addEventListener('click', () => edit('order', (s) => {
       S.zOrder = [s.id].concat(S.zOrder.filter((id) => id !== s.id));
     }));
+    document.getElementById('btn-remove-sheet').addEventListener('click', () => { const s = App.selected(); if (s) App.removeSheet(s.id); });
     document.getElementById('btn-reset-rot').addEventListener('click', () =>
       edit('rotate', (s) => { s.transform.rotation = 0; s.transform.scale = 1; }));
 

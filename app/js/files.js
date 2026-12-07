@@ -191,14 +191,21 @@
     App.emit('change');
   };
 
-  App.removeSheet = (id) => {
+  // 원도 빼기: 작업에서만 뺌 (컴퓨터의 원본 파일은 그대로). 뺀 원도는 보관해 두어 Ctrl+Z로 되살림
+  App.removeSheet = (id, opts = {}) => {
     const i = S.sheets.findIndex((s) => s.id === id);
     if (i < 0) return;
+    const s = S.sheets[i];
+    if (!opts.quiet && !confirm(`${App.newName(s)}(${s.originalName})을(를) 작업에서 뺄까요?\n원본 파일은 지워지지 않고, Ctrl+Z로 되돌릴 수 있습니다.${i === 0 ? '\n\n주의: 0번(표지·배치도)입니다. 빼면 다음 원도가 0번이 됩니다.' : ''}`)) return;
     App.checkpoint();
+    S.trash = S.trash || [];
+    S.trash.push(s);
     S.sheets.splice(i, 1);
     S.zOrder = S.zOrder.filter((z) => z !== id);
     if (S.selectedId === id) S.selectedId = null;
+    App.logOp('remove');
     App.emit('change');
+    App.status(`${s.originalName}을(를) 작업에서 뺐습니다. 되돌리려면 Ctrl+Z.`);
   };
 
   /* ---------- 정리된 사본 (ZIP) ---------- */
@@ -290,6 +297,7 @@
           <button class="icon-btn" data-act="up" title="위로" aria-label="위로" ${i === 0 ? 'disabled' : ''}>↑</button>
           <button class="icon-btn" data-act="down" title="아래로" aria-label="아래로" ${i === S.sheets.length - 1 ? 'disabled' : ''}>↓</button>
           ${i === 0 ? '' : '<button class="icon-btn" data-act="layout" title="0번(배치도)으로 지정" aria-label="0번으로 지정">0</button>'}
+          <button class="icon-btn icon-del" data-act="remove" title="작업에서 빼기 (원본 파일은 그대로)" aria-label="작업에서 빼기">×</button>
         </span>`;
       el.appendChild(li);
     });
@@ -312,6 +320,7 @@
       if (act === 'up') return App.moveSheet(i, i - 1);
       if (act === 'down') return App.moveSheet(i, i + 1);
       if (act === 'layout') return App.moveSheet(i, 0);
+      if (act === 'remove') return App.removeSheet(s.id);
       if (act === 'eye') {
         App.checkpoint();
         s.display.visible = !s.display.visible;

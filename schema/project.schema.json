@@ -19,6 +19,11 @@
       "type": "string",
       "description": "공통 이름. 새 파일명은 <project>_<번호>"
     },
+    "removed": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "작업에서 뺀 원도의 원본 파일명. 다시 열 때도 빠진 채로 둠"
+    },
     "savedAt": {
       "type": "string",
       "format": "date-time"

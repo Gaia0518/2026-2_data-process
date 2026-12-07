@@ -204,6 +204,7 @@
         return App.editSelected('rotate', (s) => (s.transform.rotation = App.round(s.transform.rotation + d, 3)));
       }
       if (e.key === 'Escape' && sel) { S.selectedId = null; App.emit('select'); }
+      if (sel && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); return App.removeSheet(sel.id); }
       if (e.key === 'f' || e.key === 'F') App.fitView();
     });
 

@@ -105,8 +105,10 @@
     if (d.framePad != null) S.framePad = d.framePad;
     S.layout = d.layout || null;
     S.place = d.place || null;
-    const map = new Map(S.sheets.map((s) => [s.id, s]));
+    // 뺀 원도(S.trash)도 찾아서 되살릴 수 있게
+    const map = new Map(S.sheets.concat(S.trash || []).map((s) => [s.id, s]));
     S.sheets = d.order.map((id) => map.get(id)).filter(Boolean);
+    S.trash = (S.trash || []).filter((s) => !d.order.includes(s.id));
     S.zOrder = d.zOrder.filter((id) => map.has(id));
     for (const v of d.sheets) {
       const s = map.get(v.id);
@@ -156,6 +158,7 @@
       savedAt: new Date().toISOString(),
       frameSize: S.frameSize,
       framePad: S.framePad,
+      removed: (S.trash || []).map((s) => s.originalName), // 작업에서 뺀 원도 (다시 열 때도 빼 둠)
       layoutGrid: S.layout,
       place: S.place,
       layout: layout
@@ -197,6 +200,13 @@
     if (p.project) S.project = p.project;
     if (p.frameSize) S.frameSize = { ...p.frameSize };
     if (p.framePad != null) S.framePad = p.framePad;
+    // 저장할 때 빼 두었던 원도는 다시 빼 둠
+    if (Array.isArray(p.removed) && p.removed.length) {
+      const rm = new Set(p.removed);
+      S.trash = (S.trash || []).concat(S.sheets.filter((s) => rm.has(s.originalName)));
+      S.sheets = S.sheets.filter((s) => !rm.has(s.originalName));
+      S.zOrder = S.zOrder.filter((id) => S.sheets.some((s) => s.id === id));
+    }
     if (p.layoutGrid) S.layout = JSON.parse(JSON.stringify(p.layoutGrid));
     if (p.place) S.place = JSON.parse(JSON.stringify(p.place));
     S.resumed = true; // 저장된 작업을 이어서 엶 → 이름 정하기·배치도 창을 다시 띄우지 않음
