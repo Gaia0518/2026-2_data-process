@@ -287,6 +287,16 @@
     <div class="lay-main">
       <div class="frame-body"><canvas id="layout-canvas2"></canvas></div>
       <aside class="lay-side">
+        <div class="lay-box">
+          <strong class="small">배치도 방향</strong>
+          <span class="muted small">거꾸로·옆으로 스캔되었으면 글씨가 바로 서도록 돌리세요. 칸을 그리기 전에 돌리는 것이 좋습니다.</span>
+          <div class="lay-row">
+            <button id="lay-rot-l" class="btn btn-small" title="왼쪽으로 90° (반시계)">⟲ 90°</button>
+            <button id="lay-rot-180" class="btn btn-small" title="180° (거꾸로 된 경우)">↻ 180°</button>
+            <button id="lay-rot-r" class="btn btn-small" title="오른쪽으로 90° (시계)">⟳ 90°</button>
+            <span id="lay-rot-state" class="muted small"></span>
+          </div>
+        </div>
         <label class="field"><span>전체 도엽 수 (표지의 「○○枚」)</span><input id="lay-total" type="number" min="1" max="999"></label>
         <fieldset class="lay-modes">
           <legend>마우스 동작</legend>

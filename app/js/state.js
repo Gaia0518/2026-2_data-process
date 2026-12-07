@@ -155,7 +155,7 @@
       layoutGrid: S.layout,
       place: S.place,
       layout: layout
-        ? { file: App.newName(layout), originalName: layout.originalName, size: [layout.w, layout.h] }
+        ? { file: App.newName(layout), originalName: layout.originalName, size: [layout.w, layout.h], rot: layout.rot || 0 }
         : null,
       sheets: App.mapSheets().map((s) => ({
         file: App.newName(s),
@@ -194,6 +194,12 @@
     if (p.frameSize) S.frameSize = { ...p.frameSize };
     if (p.layoutGrid) S.layout = JSON.parse(JSON.stringify(p.layoutGrid));
     if (p.place) S.place = JSON.parse(JSON.stringify(p.place));
+    S.resumed = true; // 저장된 작업을 이어서 엶 → 이름 정하기·배치도 창을 다시 띄우지 않음
+    // 배치도를 돌려 두었으면 같은 각도로 다시 돌림 (배치도 격자 좌표가 돌린 이미지 기준이므로)
+    if (p.layout && p.layout.rot && S.sheets[0] && (S.sheets[0].rot || 0) !== p.layout.rot) {
+      const s0 = S.sheets[0];
+      App.rotateSheetImage(s0, p.layout.rot - (s0.rot || 0)).then(() => App.emit('change'));
+    }
     const pool = S.sheets.slice();
     const take = (entry) => {
       if (!entry) return null;

@@ -235,9 +235,15 @@
 
   const layoutImg = () => App.layoutSheet();
 
+  function renderRot() {
+    const s0 = layoutImg();
+    $('lay-rot-state').textContent = s0 && s0.rot ? `원래보다 ${s0.rot}° 돌림` : '원래 방향';
+  }
+
   App.openLayoutDialog = () => {
     const s0 = layoutImg();
     if (!s0) return App.toast('0번(배치도) 원도를 먼저 불러오세요.');
+    renderRot();
     work = S.layout ? JSON.parse(JSON.stringify(S.layout)) : null;
     selected = null;
     lastScores = null;
@@ -896,5 +902,21 @@
     $('lay-restart-stroke').addEventListener('click', () => { if (work) { work.cells = []; strokes = []; seqNext = 1; render(); } });
     $('lay-use-guide').addEventListener('click', useGuide);
     $('btn-layout-detect').addEventListener('click', App.openLayoutDialog);
+    // 배치도 돌리기: 0번 이미지 자체를 돌림. 이미 그린 격자는 방향이 맞지 않으므로 지움
+    const rotate = async (deg) => {
+      const s0 = layoutImg();
+      if (!s0) return;
+      if (work && (work.cells.length || work.anchor) && !confirm('배치도를 돌리면 지금 그린 격자와 번호가 지워집니다. 계속할까요?')) return;
+      $('lay-hint').textContent = '배치도를 돌리는 중…';
+      await App.rotateSheetImage(s0, deg);
+      work = null; selected = null; S.layout = null;
+      App.logOp('layoutRotate');
+      setMode('cell'); fit(); render();
+      renderRot();
+      App.emit('change');
+    };
+    $('lay-rot-l').addEventListener('click', () => rotate(-90));
+    $('lay-rot-r').addEventListener('click', () => rotate(90));
+    $('lay-rot-180').addEventListener('click', () => rotate(180));
   };
 })(window.App);

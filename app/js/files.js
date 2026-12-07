@@ -23,6 +23,33 @@
     return { w, h, preview, thumbURL: thumb.toDataURL('image/jpeg', 0.8), paper: paperLevel(preview) };
   }
 
+  App._decode = decode;
+
+  /* 원도 이미지 자체를 돌림 (배치도가 거꾸로 스캔된 경우 등)
+   * 파일·미리보기·크기를 돌린 것으로 바꾸고, 원래 방향 대비 각도를 s.rot에 기록 (project.json에 저장 → 다시 열 때 똑같이 돌림)
+   * 원본 파일은 바꾸지 않음 (브라우저 안의 사본만) */
+  App.rotateSheetImage = async (s, deg) => {
+    deg = ((deg % 360) + 360) % 360;
+    if (!deg) return;
+    const bmp = await createImageBitmap(s.orig || s.file);
+    const src = s.orig ? null : s.file;
+    if (src) s.orig = src; // 처음 돌릴 때 원래 파일 보관
+    const total = (((s.rot || 0) + deg) % 360 + 360) % 360;
+    const c = document.createElement('canvas');
+    const q = total === 90 || total === 270;
+    c.width = q ? bmp.height : bmp.width; c.height = q ? bmp.width : bmp.height;
+    const g = c.getContext('2d');
+    g.translate(c.width / 2, c.height / 2);
+    g.rotate((total * Math.PI) / 180);
+    g.drawImage(bmp, -bmp.width / 2, -bmp.height / 2);
+    bmp.close && bmp.close();
+    const blob = total ? await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.95)) : null;
+    c.width = c.height = 0;
+    const file = total ? new File([blob], s.originalName, { type: 'image/jpeg' }) : s.orig;
+    const d = await decode(file);
+    Object.assign(s, { file, w: d.w, h: d.h, preview: d.preview, thumbURL: d.thumbURL, rot: total, _rect: null, _full: null });
+  };
+
   // 종이 밝기 추정: 가운데 영역 밝기의 상위 15% 지점 (선·글씨보다 종이가 훨씬 넓으므로)
   function paperLevel(src) {
     const k = Math.min(1, 256 / Math.max(src.width, src.height));
@@ -116,7 +143,7 @@
             const placed = S.layout || App.mapSheets().every((x) => App.hasCoords && App.hasCoords(x));
             const next = () => { if (!placed) App.openLayoutDialog(); else App.status('저장된 작업을 이어서 열었습니다.'); };
             // 1단계: 이름(지명)을 아직 정하지 않았으면 이름 정하기 → 이어서 배치도 인식
-            if (!S.place && App.openNaming) App.openNaming({ after: next });
+            if (!S.place && !S.resumed && App.openNaming) App.openNaming({ after: next });
             else next();
           }, 50);
         }
