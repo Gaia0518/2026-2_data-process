@@ -11,7 +11,7 @@
     const sheets = App.mapSheets().filter((s) => s.display.visible);
     const b = App.bounds(sheets);
     if (!b) return null;
-    const W = Math.ceil(b.w * k), H = Math.ceil(b.h * k), stripH = App.creditStripHeight(W);
+    const W = Math.ceil(b.w * k), H = Math.ceil(b.h * k), stripH = App.creditStripHeight(W, H);
     return { sheets, b, W, H, stripH, ok: W <= MAX_SIDE && H + stripH <= MAX_SIDE && W * (H + stripH) <= MAX_AREA };
   };
 
@@ -62,7 +62,8 @@
    */
   const CREDIT = 'LAHC, Seoul National University';
   App.CREDIT = CREDIT;
-  App.creditStripHeight = (W) => Math.round(Math.max(18, W * 0.011));
+  // 띠 높이: 이미지 전체 크기(대각선) 기준 — 세로로 긴 연결 이미지에서도 충분히 보이게
+  App.creditStripHeight = (W, H) => Math.round(Math.max(24, Math.hypot(W, H || W) * 0.011));
   App.drawCredit = (ctx, W, H, stripH) => {
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -71,7 +72,10 @@
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, H, W, stripH);
     ctx.fillStyle = 'rgba(90,90,90,0.95)';
-    ctx.font = `${Math.round(stripH * 0.55)}px "Pretendard", "Noto Sans KR", system-ui, sans-serif`;
+    let fs = Math.round(stripH * 0.62);
+    ctx.font = `600 ${fs}px "Pretendard", "Noto Sans KR", system-ui, sans-serif`;
+    const tw = ctx.measureText(CREDIT).width;
+    if (tw > W * 0.6) { fs = Math.max(9, Math.floor((fs * W * 0.6) / tw)); ctx.font = `600 ${fs}px "Pretendard", "Noto Sans KR", system-ui, sans-serif`; }
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'right';
     ctx.fillText(CREDIT, W - stripH * 0.6, H + stripH / 2);
