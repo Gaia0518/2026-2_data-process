@@ -70,6 +70,7 @@
     App.initReview();
     App.initAlign();
     App.initNaming();
+    App.initPanes();
     $('btn-help').addEventListener('click', () => $('help-dialog').showModal());
     $('help-close').addEventListener('click', () => $('help-dialog').close());
 
@@ -206,6 +207,7 @@
       if (e.key === 'Escape' && sel) { S.selectedId = null; App.emit('select'); }
       if (sel && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); return App.removeSheet(sel.id); }
       if (e.key === 'f' || e.key === 'F') App.fitView();
+      if (e.key === '\\') { e.preventDefault(); App.toggleBothPanes(); }
     });
 
     // 이전 작업 안내 (이미지는 다시 불러와야 함)

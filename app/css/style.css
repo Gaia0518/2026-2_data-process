@@ -98,9 +98,24 @@ code { font-size: 0.92em; background: var(--surface-2); padding: 1px 4px; border
 .workspace {
   flex: 1;
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr) 290px;
+  grid-template-columns: var(--pane-left, 300px) 8px minmax(0, 1fr) 8px var(--pane-right, 290px);
   min-height: 0;
 }
+.workspace.left-hidden .pane-left, .workspace.right-hidden .pane-right { visibility: hidden; padding: 0; overflow: hidden; border: 0; }
+
+/* 창 사이 손잡이: 끌어서 폭 조절, 가운데 버튼으로 접기/펴기 */
+.splitter {
+  position: relative; cursor: col-resize; background: var(--surface);
+  border-left: 1px solid var(--line); border-right: 1px solid var(--line);
+  touch-action: none; user-select: none; z-index: 5;
+}
+.splitter:hover, .splitter.dragging, .splitter:focus-visible { background: rgba(31, 111, 104, 0.18); outline: none; }
+.splitter-btn {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 16px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 4px;
+  background: #fff; color: var(--muted); font-size: 9px; line-height: 1; cursor: pointer;
+}
+.splitter-btn:hover { color: var(--accent); border-color: var(--accent); }
 .pane { min-height: 0; display: flex; flex-direction: column; }
 .pane-left, .pane-right { background: var(--surface); padding: 12px; gap: 10px; overflow-y: auto; }
 .pane-left { border-right: 1px solid var(--line); }
@@ -167,6 +182,17 @@ code { font-size: 0.92em; background: var(--surface-2); padding: 1px 4px; border
 .row-actions { display: flex; gap: 0; opacity: 0.35; }
 .sheet-item:hover .row-actions, .sheet-item.is-selected .row-actions, .row-actions:focus-within { opacity: 1; }
 .row-actions .icon-btn { width: 20px; height: 22px; font-size: 12px; padding: 0; }
+/* 왼쪽 창을 좁히면 버튼을 이름 아래 줄로 내림 (이름이 세로로 한 글자씩 꺾이지 않도록) */
+.pane-left { container-type: inline-size; container-name: leftpane; }
+@container leftpane (max-width: 300px) {
+  .sheet-item { grid-template-columns: 10px 40px minmax(0, 1fr); gap: 6px; }
+  .thumb { width: 40px; height: 32px; }
+  .row-actions { grid-column: 2 / -1; justify-self: end; margin-top: -4px; }
+}
+@container leftpane (max-width: 200px) {
+  .sheet-item { grid-template-columns: 10px minmax(0, 1fr); }
+  .thumb { display: none; }
+}
 
 /* ---------- 연결 화면 ---------- */
 .toolbar {
@@ -360,12 +386,13 @@ body.is-dropping .drop-overlay { display: grid; }
 /* ---------- 좁은 화면 ---------- */
 @media (max-width: 1100px) {
   .steps { display: none; }
-  .workspace { grid-template-columns: 240px 1fr 250px; }
+  .workspace { --pane-left: 240px; --pane-right: 250px; }
 }
 @media (max-width: 760px) {
   body { overflow: auto; }
   .topbar { flex-wrap: wrap; gap: 8px; }
   .workspace { grid-template-columns: 1fr; }
+  .splitter { display: none; }
   .pane-left, .pane-right { border: 0; border-bottom: 1px solid var(--line); max-height: none; }
   .pane-center { height: 70vh; }
 }

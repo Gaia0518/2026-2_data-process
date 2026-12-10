@@ -65,6 +65,7 @@
         <button id="btn-zip" class="btn btn-small" title="새 이름을 붙인 사본과 이름표(CSV)를 ZIP으로">정리된 사본 받기</button>
       </div>
     </aside>
+    <div class="splitter splitter-left" role="separator" aria-orientation="vertical" aria-label="왼쪽 창 폭 조절" tabindex="0"><button class="splitter-btn" type="button">◀</button></div>
 
     <!-- 가운데: 연결 화면 -->
     <section class="pane pane-center" aria-label="연결 화면">
@@ -120,6 +121,8 @@
         </div>
       </div>
     </section>
+
+    <div class="splitter splitter-right" role="separator" aria-orientation="vertical" aria-label="오른쪽 창 폭 조절" tabindex="0"><button class="splitter-btn" type="button">▶</button></div>
 
     <!-- 오른쪽: 조정 도구 -->
     <aside class="pane pane-right" aria-label="선택 도면 조정">
@@ -580,7 +583,7 @@
       <li><b>저장·내보내기</b> — [작업 저장](project.json)과 [연결 이미지 내보내기](PNG). 크롬·엣지에서 폴더로 연 작업은 그 폴더에 바로 저장됩니다.</li>
     </ol>
     <h3>자주 쓰는 단축키</h3>
-    <p class="small"><kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기 · <kbd>Delete</kbd> 선택한 원도 빼기 (목록의 ×, 오른쪽 [이 원도 빼기]도 같음) · <kbd>Ctrl</kbd>+<kbd>S</kbd> 작업 저장 · <kbd>F</kbd> 전체 보기 · 방향키 선택한 원도 1px 이동 (<kbd>Shift</kbd> 10px) · <kbd>[</kbd> <kbd>]</kbd> 0.1° 회전</p>
+    <p class="small"><kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기 · <kbd>Delete</kbd> 선택한 원도 빼기 (목록의 ×, 오른쪽 [이 원도 빼기]도 같음) · <kbd>Ctrl</kbd>+<kbd>S</kbd> 작업 저장 · <kbd>F</kbd> 전체 보기 · <kbd>\</kbd> 좌우 창 접기/펴기 (창 사이 손잡이를 끌면 폭 조절) · 방향키 선택한 원도 1px 이동 (<kbd>Shift</kbd> 10px) · <kbd>[</kbd> <kbd>]</kbd> 0.1° 회전</p>
     <div class="btn-row end"><button id="help-close" class="btn btn-primary">닫기</button></div>
   </dialog>
 
@@ -608,6 +611,7 @@
   <script src="js/review.js"></script>
   <script src="js/align.js"></script>
   <script src="js/export.js"></script>
+  <script src="js/panes.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
