@@ -98,28 +98,27 @@ code { font-size: 0.92em; background: var(--surface-2); padding: 1px 4px; border
 .workspace {
   flex: 1;
   display: grid;
-  grid-template-columns: var(--pane-left, 300px) 8px minmax(0, 1fr) 8px var(--pane-right, 290px);
+  grid-template-columns: var(--pane-left, 300px) 1px minmax(0, 1fr) 1px var(--pane-right, 290px);
   min-height: 0;
 }
 .workspace.left-hidden .pane-left, .workspace.right-hidden .pane-right { visibility: hidden; padding: 0; overflow: hidden; border: 0; }
 
-/* 창 사이 손잡이: 끌어서 폭 조절, 가운데 버튼으로 접기/펴기 */
-.splitter {
-  position: relative; cursor: col-resize; background: var(--surface);
-  border-left: 1px solid var(--line); border-right: 1px solid var(--line);
-  touch-action: none; user-select: none; z-index: 5;
-}
-.splitter:hover, .splitter.dragging, .splitter:focus-visible { background: rgba(31, 111, 104, 0.18); outline: none; }
+/* 창 사이 손잡이: 끌어서 폭 조절, 가운데 버튼으로 접기/펴기 (얇은 선 + 잡기 쉬운 투명 영역) */
+.splitter { position: relative; cursor: col-resize; background: var(--line); touch-action: none; user-select: none; z-index: 5; }
+.splitter::before { content: ''; position: absolute; inset: 0 -4px; } /* 실제로 잡히는 폭은 9px */
+.splitter:hover, .splitter.dragging, .splitter:focus-visible { background: var(--accent); outline: none; }
 .splitter-btn {
   position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-  width: 16px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 4px;
-  background: #fff; color: var(--muted); font-size: 9px; line-height: 1; cursor: pointer;
+  width: 10px; height: 28px; padding: 0; border: 0; border-radius: 5px;
+  background: var(--line); color: var(--muted); font-size: 7px; line-height: 1; cursor: pointer;
+  opacity: 0.8; transition: background .15s, color .15s, opacity .15s;
 }
-.splitter-btn:hover { color: var(--accent); border-color: var(--accent); }
+.splitter:hover .splitter-btn, .splitter-btn:focus-visible { background: var(--accent); color: #fff; opacity: 1; }
+/* 접힌 쪽은 버튼이 화면 가장자리에 잘리지 않게 안쪽으로 붙임 */
+.workspace.left-hidden .splitter-left .splitter-btn { left: 0; transform: translateY(-50%); border-radius: 0 5px 5px 0; width: 12px; }
+.workspace.right-hidden .splitter-right .splitter-btn { left: auto; right: 0; transform: translateY(-50%); border-radius: 5px 0 0 5px; width: 12px; }
 .pane { min-height: 0; display: flex; flex-direction: column; }
 .pane-left, .pane-right { background: var(--surface); padding: 12px; gap: 10px; overflow-y: auto; }
-.pane-left { border-right: 1px solid var(--line); }
-.pane-right { border-left: 1px solid var(--line); }
 .pane-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .pane-head h2 { font-size: 15px; }
 .pane-head small { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 4px; }
