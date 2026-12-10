@@ -85,7 +85,7 @@
     }
     $('btn-coords-arrange').addEventListener('click', () => {
       App.checkpoint();
-      if (App.arrangeByCoords()) { App.logOp('arrange'); App.emit('change'); App.fitView(); App.status('도곽 좌표대로 배열했습니다.'); }
+      if (App.arrangeByCoords()) { App.emit('change'); App.fitView(); App.status('도곽 좌표대로 배열했습니다.'); }
       else App.toast('좌표를 입력한 원도가 없습니다. 오른쪽 패널의 [도곽 좌표]에 모서리 숫자를 넣으세요.');
     });
   };

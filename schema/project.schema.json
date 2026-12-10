@@ -21,7 +21,9 @@
     },
     "removed": {
       "type": "array",
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
       "description": "작업에서 뺀 원도의 원본 파일명. 다시 열 때도 빠진 채로 둠"
     },
     "savedAt": {
@@ -214,30 +216,6 @@
           "paper": {
             "type": "number",
             "description": "종이 밝기 추정값(0~255)"
-          }
-        }
-      }
-    },
-    "log": {
-      "description": "Before/After 비교용 작업 기록",
-      "type": "object",
-      "properties": {
-        "startedAt": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "savedAt": {
-          "type": "string"
-        },
-        "elapsedSec": {
-          "type": "integer"
-        },
-        "ops": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "integer"
           }
         }
       }

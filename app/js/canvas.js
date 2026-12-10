@@ -393,7 +393,6 @@
 
   function onPointerUp(e) {
     if (drag && drag.changed) {
-      App.logOp(drag.mode);
       App.autosave();
     }
     drag = null;

@@ -15,7 +15,7 @@
     layout: null, // 확인한 배치 (0번 위 격자와 칸 번호) — layout.js
     framePad: 1.5, // 겹침 여백 (도곽 가로의 %) — rectify.js
     place: null, // 지명 { name, old: {sido, gun, myeon, ri}, now: {sido, gun, dong} } — naming.js
-    log: { startedAt: null, ops: {} },
+    saved: false, // 이번에 작업 저장·내보내기를 했는지 (위쪽 단계 표시용)
   });
 
   let nextId = 1;
@@ -69,14 +69,6 @@
     if (!isFinite(minX)) return null;
     return { minX, minY, maxX, maxY, w: maxX - minX, h: maxY - minY };
   };
-
-  /* ---------- 작업 기록 (Before/After 측정용) ---------- */
-  App.logOp = (kind, n = 1) => {
-    if (!S.log.startedAt) S.log.startedAt = new Date().toISOString();
-    S.log.ops[kind] = (S.log.ops[kind] || 0) + n;
-    App.emit('log');
-  };
-  App.opTotal = () => Object.values(S.log.ops).reduce((a, b) => a + b, 0);
 
   /* ---------- 되돌리기 ---------- */
   const undoStack = [];
@@ -134,7 +126,6 @@
     if (!undoStack.length) return;
     redoStack.push(snapshot());
     restore(undoStack.pop());
-    App.logOp('undo');
   };
   App.redo = () => {
     if (!redoStack.length) return;
@@ -185,12 +176,6 @@
         display: { ...s.display },
         paper: s.paper,
       })),
-      log: {
-        startedAt: S.log.startedAt,
-        savedAt: new Date().toISOString(),
-        elapsedSec: S.log.startedAt ? Math.round((Date.now() - Date.parse(S.log.startedAt)) / 1000) : 0,
-        ops: { ...S.log.ops },
-      },
     };
   };
 
@@ -261,11 +246,6 @@
       .sort((a, b) => (zMap.get(a.originalName) ?? 1e9) - (zMap.get(b.originalName) ?? 1e9))
       .map((s) => s.id);
 
-    if (p.log) {
-      // 이어서 열면 저장할 때까지의 작업 시간부터 다시 셈 (처음 시작한 날부터 세지 않도록)
-      S.log.startedAt = p.log.elapsedSec != null ? new Date(Date.now() - p.log.elapsedSec * 1000).toISOString() : p.log.startedAt || S.log.startedAt;
-      S.log.ops = { ...(p.log.ops || {}) };
-    }
     App.emit('change');
     return { matched, total: entries.length };
   };

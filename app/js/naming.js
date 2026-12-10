@@ -118,7 +118,6 @@
       now: { sido: $('nm-n1').value, gun: $('nm-n2').value, dong: $('nm-n3').value },
     };
     S.project = name;
-    App.logOp('rename');
     App.emit('change');
     const n = S.sheets.length;
     App.status(`파일 이름을 '${name}_${App.fileNo(S.sheets[0])} ~ ${name}_${App.fileNo(S.sheets[n - 1])}'으로 정했습니다. 이 번호가 도엽 번호의 기본값이 됩니다.`);

@@ -64,7 +64,6 @@
     if (!s) return;
     App.checkpoint();
     fn(s);
-    App.logOp(kind);
     App.autosave();
     App.renderPanel();
     App.requestDraw();
@@ -98,7 +97,6 @@
     });
     op.addEventListener('change', () => {
       opStarted = false;
-      App.logOp('display');
       App.autosave();
     });
 

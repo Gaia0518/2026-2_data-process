@@ -122,7 +122,6 @@
         S.zOrder = S.zOrder.filter((id) => mapIds.has(id));
         for (const s of App.mapSheets()) if (!S.zOrder.includes(s.id)) S.zOrder.push(s.id);
         if (!S.project && wasEmpty) S.project = guessProjectName(added.map((s) => s.originalName));
-        App.logOp('load', added.length);
         if (S.pendingProject) {
           const r = App.applyProject(S.pendingProject);
           App.toast(`프로젝트 배치를 적용했습니다 (${r.matched}/${r.total}장 일치)`);
@@ -180,14 +179,12 @@
     const mapIds = App.mapSheets().map((x) => x.id);
     S.zOrder = S.zOrder.filter((id) => mapIds.includes(id));
     for (const id of mapIds) if (!S.zOrder.includes(id)) S.zOrder.push(id);
-    App.logOp('reorder');
     App.emit('change');
   };
 
   App.sortByName = () => {
     App.checkpoint();
     S.sheets.sort((a, b) => App.naturalCompare(a.originalName, b.originalName));
-    App.logOp('reorder');
     App.emit('change');
   };
 
@@ -203,7 +200,6 @@
     S.sheets.splice(i, 1);
     S.zOrder = S.zOrder.filter((z) => z !== id);
     if (S.selectedId === id) S.selectedId = null;
-    App.logOp('remove');
     App.emit('change');
     App.status(`${s.originalName}을(를) 작업에서 뺐습니다. 되돌리려면 Ctrl+Z.`);
   };
@@ -220,7 +216,6 @@
     const csv = nameTable();
     entries.push({ name: `${S.project || '원도'}_이름표.csv`, data: new TextEncoder().encode(csv) });
     App.download(App.makeZip(entries), `${S.project || '원도'}_정리본.zip`);
-    App.logOp('rename');
     App.status(`정리된 사본 ${S.sheets.length}장과 이름표를 내려받았습니다.`);
   };
 
@@ -245,7 +240,6 @@
         await put(App.newName(S.sheets[i]), S.sheets[i].file);
       }
       await put(`${S.project || '원도'}_이름표.csv`, new Blob([nameTable()], { type: 'text/csv' }));
-      App.logOp('rename');
       App.status(`'${S.folder.name}/정리본_${S.project}' 폴더에 새 이름의 사본 ${S.sheets.length}장과 이름표를 저장했습니다.`);
     } catch (e) {
       console.error(e);
@@ -324,7 +318,6 @@
       if (act === 'eye') {
         App.checkpoint();
         s.display.visible = !s.display.visible;
-        App.logOp('display');
         return App.emit('change');
       }
       if (i === 0) return App.showLayoutViewer(true);

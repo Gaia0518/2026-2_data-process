@@ -84,7 +84,7 @@
   // 지금 작업을 비우고 새 묶음을 엶
   App.resetAll = () => {
     S.sheets = []; S.zOrder = []; S.selectedId = null; S.layout = null; S.frameSize = null; S.place = null; S.resumed = false; S.trash = [];
-    S.pendingProject = null; S.project = ''; S.log = { startedAt: null, ops: {} };
+    S.pendingProject = null; S.project = ''; S.saved = false;
     App.clearHistory();
     App.emit('change');
   };

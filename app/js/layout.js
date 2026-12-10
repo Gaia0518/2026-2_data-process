@@ -502,7 +502,6 @@
       order: $('lay-order').value, region: box,
       cells: proposeCells(g.scores, total, $('lay-order').value),
     };
-    App.logOp('layoutDetect');
     // 자동 제안은 안내(점선)로 보여 주고, 번호는 열 따라 긋기로 매김. 제안이 맞으면 [자동 제안 그대로 쓰기]
     setMode('sequence');
     fit();
@@ -591,7 +590,6 @@
     const mv = (list) => list && list.forEach((x) => { x.col += shiftC; x.row += shiftR; });
     mv(work.cells); mv(work.guide);
     work.refined = { nx, ny };
-    App.logOp('layoutEdit');
     App.toast(`두 칸 사이 ${Math.abs(nx)}칸·${Math.abs(ny)}줄로 칸 크기를 ${work.cw.toFixed(1)}×${work.ch.toFixed(1)}px로 맞췄습니다.`);
     return true;
   }
@@ -641,7 +639,6 @@
     });
     const seed = { row: Math.floor((c.y + c.h / 2 - y0) / ch), col: Math.floor((c.x + c.w / 2 - x0) / cw) };
     work.cells = proposeCells(scores, total, order, seed);
-    App.logOp('layoutDetect');
     setMode('sequence');
     fit();
     render();
@@ -708,7 +705,6 @@
     const minR = Math.min(...S.layout.cells.map((c) => c.row)), minC = Math.min(...S.layout.cells.map((c) => c.col));
     S.layout.offset = { row: minR, col: minC };
     App.updateGrids();
-    App.logOp('layout');
     $('layout-dialog').close();
     if (arrange) App.arrangeByLayout();
     App.emit('change');
@@ -811,7 +807,7 @@
       drag = null;
       if (!d) return;
       if (d.stroke) {
-        if (d.stroke.n) { strokes.push(d.stroke.n); App.logOp('layoutStroke'); }
+        if (d.stroke.n) { strokes.push(d.stroke.n); }
         if (work.cells.length === work.total) App.toast(`${work.total}칸 모두 번호를 매겼습니다. 확인 후 적용하세요.`);
         return render();
       }
@@ -825,7 +821,7 @@
         return;
       }
       draft = null;
-      if (d.paint && d.moved) { autoRenumberOrFill(); App.logOp('layoutEdit'); return render(); }
+      if (d.paint && d.moved) { autoRenumberOrFill(); return render(); }
       if (!d.moved && (mode === 'edit' || mode === 'sequence') && e.button === 0) clickCell(cellAt(x, y));
       else render();
     });
@@ -910,7 +906,6 @@
       $('lay-hint').textContent = '배치도를 돌리는 중…';
       await App.rotateSheetImage(s0, deg);
       work = null; selected = null; S.layout = null;
-      App.logOp('layoutRotate');
       setMode('cell'); fit(); render();
       renderRot();
       App.emit('change');

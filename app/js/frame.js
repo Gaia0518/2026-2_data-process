@@ -407,7 +407,6 @@
       out.push(p); info.push(ok);
     }
     pts = out; snapInfo = info;
-    App.logOp('frameOneClick');
   }
   App._oneClickFrame = async (s, x, y) => { sheet = s; await oneClickFrame(x, y); return { pts, snapInfo }; }; // 시험용
 
@@ -438,7 +437,6 @@
   function apply(next) {
     App.checkpoint();
     const r = App.applyFrame(sheet, pts, $('frame-rectify').checked);
-    App.logOp('frame');
     App.autosave();
     App.emit('change');
     const sc = App.round(r.scale * 100, 2);
@@ -559,7 +557,6 @@
         x.transform.scale = App.round((S.frameSize.w / mm.w + S.frameSize.h / mm.h) / 2, 5);
         App.placeAt(x, at[0], at[1]);
       }
-      App.logOp('frame');
       App.emit('change');
       App.status(`기준 도곽을 ${S.frameSize.w}×${S.frameSize.h}px(${App.newName(s)})로 바꿨습니다.`);
     });

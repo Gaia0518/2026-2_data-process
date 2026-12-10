@@ -371,7 +371,6 @@
       App.applyFrame(r.sheet, r.corners);
       r.sheet.frame.auto = { score: App.round(r.score, 3), review: r.review, reason: r.reason || '' };
     }
-    App.logOp('autoFrame', res.length);
     if (S.layout) App.arrangeByLayout();
     App.emit('change');
     App.fitView();

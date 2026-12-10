@@ -53,7 +53,7 @@
     const pngName = `${S.project || '원도'}_연결_${Math.round(k * 100)}.png`;
     const inFolder = await App.saveToFolder(pngName, blob);
     if (!inFolder) App.download(blob, pngName);
-    App.logOp('export');
+    S.saved = true; App.emit('saved');
     App.status(`연결 이미지를 ${inFolder ? `${S.folder.name} 폴더에 ` : ''}저장했습니다 (${pngName}) · ${plan.W.toLocaleString()}×${plan.H.toLocaleString()}px · ${(blob.size / 1048576).toFixed(1)}MB`);
   };
 
@@ -84,13 +84,13 @@
 
   App.saveProject = async () => {
     if (!S.sheets.length) return App.toast('먼저 원도를 불러오세요.');
-    App.logOp('save');
     const json = JSON.stringify(App.toProjectJSON(), null, 2);
     const name = `${S.project || '원도'}.project.json`;
     const blob = new Blob([json], { type: 'application/json' });
     // 폴더에서 연 묶음이면 그 폴더에 바로 저장 (다음에 폴더를 열면 이어서 작업)
     const inFolder = App.saveToFolder ? await App.saveToFolder(name, blob) : false;
     if (!inFolder) App.download(blob, name);
+    S.saved = true; App.emit('saved');
     App.autosave();
     App.status(inFolder
       ? `작업 정보를 ${S.folder.name} 폴더에 저장했습니다 (${name}). 다음에 이 폴더를 열면 이어서 작업합니다.`

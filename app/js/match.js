@@ -91,7 +91,6 @@
     }
     if (s) s.sheetNo = String(n);
     App.updateGrids();
-    App.logOp('match');
     render();
   }
 
@@ -108,7 +107,6 @@
     if (arrange) {
       if (!changed) App.checkpoint();
       if (!App.arrangeByLayout()) App.autoArrange(null);
-      App.logOp('arrange');
     }
     App.emit('change');
     App.fitView();

@@ -17,7 +17,7 @@
 
   function renderSteps() {
     const n = App.mapSheets().length;
-    const done = [S.sheets.length > 0, n > 0, (S.log.ops.move || 0) + (S.log.ops.rotate || 0) > 0, !!(S.log.ops.save || S.log.ops.export)];
+    const done = [S.sheets.length > 0, n > 0, n > 0 && (!!S.layout || App.mapSheets().some((s) => s.frame)), !!S.saved];
     document.querySelectorAll('.step').forEach((el, i) => {
       el.classList.toggle('is-done', done[i]);
       el.classList.toggle('is-current', done.indexOf(false) === i);
@@ -66,7 +66,7 @@
 
     App.on('change', () => { renderAll(); App.autosave(); });
     App.on('select', () => { App.renderList(); App.renderPanel(); App.requestDraw(); });
-    App.on('log', renderSteps);
+    App.on('saved', renderSteps);
 
     // 파일 추가
     const fileInput = $('file-input');
@@ -115,7 +115,6 @@
       // 모든 원도에 도곽 좌표가 있으면 좌표대로, 아니면 배치도대로, 그것도 없으면 파일 순서대로
       const allCoords = App.mapSheets().length && App.mapSheets().every(App.hasCoords);
       if (!(allCoords && App.arrangeByCoords()) && !App.arrangeByLayout()) App.autoArrange(null);
-      App.logOp('arrange');
       App.fitView();
       App.emit('change');
     });
@@ -131,7 +130,6 @@
     $('btn-blend-all').addEventListener('change', (e) => {
       App.checkpoint();
       for (const s of App.mapSheets()) s.display.blend = e.target.value;
-      App.logOp('display');
       App.emit('change');
     });
     const padEl = $('frame-pad');
@@ -142,14 +140,12 @@
       if (!(v >= 0)) { padEl.value = S.framePad; return; }
       App.checkpoint();
       S.framePad = Math.min(10, v);
-      App.logOp('display');
       App.emit('change');
       App.status(S.framePad ? `도곽 바깥 ${S.framePad}%까지 남겨 이웃 원도와 겹치게 했습니다.` : '도곽에서 딱 잘랐습니다 (겹침 없음).');
     });
     $('btn-whiten-all').addEventListener('change', (e) => {
       App.checkpoint();
       for (const s of App.mapSheets()) s.display.whiten = e.target.checked;
-      App.logOp('display');
       App.emit('change');
     });
     $('btn-undo').addEventListener('click', App.undo);

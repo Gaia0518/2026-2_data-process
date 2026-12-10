@@ -181,7 +181,6 @@
       rotation: App.round(fit.t.rotation, 3), scale: App.round(fit.t.scale, 5),
     });
     moving.align = { ref: fixed.originalName, pairs: pairs.filter((p) => p.f && p.m).map((p) => ({ f: p.f.map((v) => App.round(v, 1)), m: p.m.map((v) => App.round(v, 1)) })) };
-    App.logOp('align');
     App.autosave();
     const n = moving.align.pairs.length, mean = fit.res.filter((x) => x != null).reduce((a, b) => a + b, 0) / n;
     $('align-dialog').close();

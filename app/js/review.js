@@ -217,7 +217,6 @@
     sheet.frame.auto = null;
     const c = readCoords();
     sheet.coords = KEYS.some((k) => c[k] != null) ? c : sheet.coords || null;
-    App.logOp('frameReview');
   }
 
   async function next() {
