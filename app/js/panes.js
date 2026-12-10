@@ -21,9 +21,10 @@
       const hidden = st[side + 'Hidden'];
       const b = document.querySelector(`.splitter-${side} .splitter-btn`);
       // 왼쪽 손잡이: 펴져 있으면 ◀(접기), 접혀 있으면 ▶(펴기). 오른쪽은 반대
-      b.textContent = (side === 'left') !== hidden ? '◀' : '▶';
+      b.dataset.dir = (side === 'left') !== hidden ? 'left' : 'right'; // 꺾쇠 방향 (CSS)
       b.title = `${side === 'left' ? '왼쪽(원본 도면)' : '오른쪽(선택 도면 조정)'} 창 ${hidden ? '펴기' : '접기'} · 손잡이를 끌면 폭 조절 · \\ 키로 양쪽 한꺼번에`;
       b.setAttribute('aria-expanded', String(!hidden));
+      b.setAttribute('aria-label', b.title);
     }
   }
 
