@@ -360,7 +360,7 @@
     if (!list.length) return App.toast('먼저 원도를 불러오세요.');
     const t0 = Date.now();
     const res = await App.autoFrameAll(list, { onProgress: App.status });
-    if (!res.length) { App.status('도곽을 찾지 못했습니다. [도곽 수정]으로 직접 지정하세요.'); return; }
+    if (!res.length) { App.status('도곽을 찾지 못했습니다. [도곽 검수]나 오른쪽 패널의 [도곽 모서리 지정]으로 직접 지정하세요.'); return; }
     App.checkpoint();
     // 기준 도곽 크기: 찾은 도곽들의 가운데 값 (처음 한 장에 치우치지 않도록)
     if (!S.frameSize) {

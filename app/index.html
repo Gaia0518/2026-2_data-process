@@ -77,9 +77,7 @@
           <button id="btn-coords-arrange" class="btn btn-small" title="도곽 모서리 숫자(좌표)대로 배열">좌표로 배열</button>
           <button id="btn-arrange" class="btn btn-small" title="확인한 배치대로 사각 틀을 놓고 원도를 배열 (배치가 없으면 파일 순서대로)">자동 배열</button>
           <button id="btn-frame-all" class="btn btn-small" title="도곽(빨간·검은 테두리)을 자동으로 찾아 자르기·기울기·배율을 맞춤">도곽 자동 지정</button>
-          <button id="btn-align" class="btn btn-small" title="선택한 원도를 이웃 원도에 같은 지점 2쌍 이상으로 맞춤">기준점 정렬</button>
           <button id="btn-review" class="btn btn-small btn-primary" title="원도마다 네 모서리를 4칸 확대 화면에서 확인하고 Enter로 넘김 (추천)">도곽 검수</button>
-          <button id="btn-frame-review" class="btn btn-small btn-ghost" title="한 장씩 큰 화면에서 모서리를 직접 찍기">도곽 한 장씩</button>
         </div>
         <div class="tool-group">
           <label class="inline" title="도곽 바깥으로 남길 폭(도곽 가로의 %). 이웃 원도와 살짝 겹쳐 틈이 생기지 않게 함. 0이면 도곽에서 딱 자름">겹침 여백 <input id="frame-pad" type="number" min="0" max="10" step="0.5" style="width:56px">%</label>
@@ -576,7 +574,7 @@
       <li><b>배치도 인식</b> — 자동으로 열리는 창에서 ① 배치도의 칸 하나를 드래그 → ② 번호 순서대로 열마다 긋기 → 적용. 흑백 배치도는 멀리 떨어진 칸을 하나 더 그리면 정확해집니다.</li>
       <li><b>도곽 검수</b> (추천) — 원도마다 네 모서리를 4칸 확대 화면에서 확인하고 <kbd>Enter</kbd>로 넘깁니다. 모서리 좌표 숫자도 이때 함께 넣습니다.</li>
       <li><b>배열</b> — 좌표를 넣었으면 [좌표로 배열], 아니면 [자동 배열](배치도대로). [원도 대응표]에서 번호와 원도의 짝을 확인할 수 있습니다.</li>
-      <li><b>경계 맞추기</b> — 원도를 고르고 [기준점 정렬]: 이웃 원도와 같은 지점을 2쌍 이상 찍으면 위치·회전·배율이 한 번에 맞춰집니다. 끌기·방향키로 미세 조정도 됩니다. 겹치기는 [어둡게]가 기본입니다.</li>
+      <li><b>경계 맞추기</b> — 원도를 고르고 오른쪽 패널의 [기준점으로 맞추기]: 이웃 원도와 같은 지점을 2쌍 이상 찍으면 위치·회전·배율이 한 번에 맞춰집니다. 끌기·방향키로 미세 조정도 됩니다. 겹치기는 [어둡게]가 기본입니다.</li>
       <li><b>저장·내보내기</b> — [작업 저장](project.json)과 [연결 이미지 내보내기](PNG). 크롬·엣지에서 폴더로 연 작업은 그 폴더에 바로 저장됩니다.</li>
     </ol>
     <h3>자주 쓰는 단축키</h3>

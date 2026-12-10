@@ -530,14 +530,6 @@
 
     $('btn-frame').addEventListener('click', () => App.openFrameDialog(App.selected()));
     $('btn-frame-all').addEventListener('click', () => App.runAutoFrame({ all: false }));
-    // 도곽 수정: 확인이 필요한(또는 아직 없는) 도면부터 차례로 열기
-    $('btn-frame-review').addEventListener('click', () => {
-      const first = App.mapSheets().find((x) => !x.frame || (x.frame.auto && x.frame.auto.review)) || App.selected() || App.mapSheets()[0];
-      if (!first) return App.toast('먼저 원도를 불러오세요.');
-      S.selectedId = first.id;
-      App.emit('select');
-      App.openFrameDialog(first);
-    });
     $('btn-frame-remove').addEventListener('click', () => App.editSelected('frame', (s) => {
       const at = App.frameAnchor(s);
       s.frame = null;

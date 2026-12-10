@@ -279,7 +279,6 @@
         render();
       }
     });
-    $('btn-align').addEventListener('click', () => App.openAlign(App.selected()));
     $('btn-align-panel').addEventListener('click', () => App.openAlign(App.selected()));
   };
   App._align = { get pairs() { return pairs; }, set pairs(v) { pairs = v; render(); }, toLocal, toWorld, get fit() { return fit; }, get fixed() { return fixed; }, get moving() { return moving; }, apply }; // 시험용
