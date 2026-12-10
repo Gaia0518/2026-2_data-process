@@ -362,7 +362,6 @@ kbd { font: 600 11px/1 system-ui, sans-serif; padding: 2px 5px; border: 1px soli
   padding: 6px 16px; background: var(--surface); border-top: 1px solid var(--line); font-size: 12px;
 }
 .status-msg { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
-.log { white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* ---------- 대화상자·알림 ---------- */
 .dialog { border: 1px solid var(--line); border-radius: 12px; padding: 20px; width: min(420px, calc(100vw - 32px)); background: var(--surface); color: var(--text); }

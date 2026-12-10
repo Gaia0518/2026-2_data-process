@@ -24,20 +24,10 @@
     });
   }
 
-  function renderLog() {
-    const started = S.log.startedAt ? Date.parse(S.log.startedAt) : null;
-    $('log-time').textContent = started ? App.formatDuration(Date.now() - started) : '0:00';
-    const o = S.log.ops;
-    const adjust = (o.move || 0) + (o.rotate || 0) + (o.scale || 0) + (o.crop || 0) + (o.frame || 0);
-    $('log-ops').textContent = `조정 ${adjust}회`;
-    $('log-ops').title = Object.entries(o).map(([k, v]) => `${k}: ${v}`).join('\n') || '아직 기록 없음';
-  }
-
   function renderAll() {
     App.renderList();
     App.renderPanel();
     renderSteps();
-    renderLog();
     App.drawLayout();
     App.requestDraw();
   }
@@ -76,8 +66,7 @@
 
     App.on('change', () => { renderAll(); App.autosave(); });
     App.on('select', () => { App.renderList(); App.renderPanel(); App.requestDraw(); });
-    App.on('log', () => { renderLog(); renderSteps(); });
-    setInterval(renderLog, 1000);
+    App.on('log', renderSteps);
 
     // 파일 추가
     const fileInput = $('file-input');

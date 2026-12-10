@@ -112,4 +112,4 @@ data/      실제 원도와 출력물 (깃에 올리지 않음)
 | 4차 정렬·성능 | 기준점 2쌍 정렬, 기울기·배율 보정 | 예정 |
 
 ## 작업 기록 (Before/After)
-편집기 오른쪽 아래에 작업 시간과 조정 횟수가 표시되고, `project.json`의 `log`에 함께 저장됩니다. 포토샵 방식과의 비교는 [`eval/timing.csv`](eval/timing.csv)에 기록합니다.
+작업 시간과 조정 횟수는 화면에 표시하지 않고 `project.json`의 `log`에만 저장됩니다. 포토샵 방식과의 비교는 [`eval/timing.csv`](eval/timing.csv)에 기록합니다.
